@@ -17,19 +17,34 @@ async function launch(ctx, code, signal) {
   const handle = ctx.subprocess.spawn({ argv: wrapped.argv, cwd: process.cwd(), stdio: { stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' }, graceMs: 200, signal });
   return { handle, mode: 'read-only', enforcement: wrapped.enforcement, runnerFailureRules: wrapped.runnerFailureRules };
 }
-for (const [code, expected, exit] of [
-  ["process.stdout.write('中文😀');process.stderr.write('diagnostic');", 'passed', 0],
-  ["console.log('success');process.exitCode=7;", 'failed', 7],
-  ["process.stdout.write('x'.repeat(100000));", 'passed', 0],
-  ["process.stdout.write('synthetic-secret');", 'passed', 0],
+// Only use with these fixed synthetic fixtures. Never serialize output, argv,
+// paths, provider exceptions, or the full result into a failed assertion.
+function runnerFacts(result) {
+  const { status, reason, exitCode, durationMs, mode, enforcement, outputIncomplete, truncated } = result;
+  return JSON.stringify({ status, reason, exitCode, durationMs, mode, enforcement, outputIncomplete, truncated });
+}
+test('runner diagnostics exclude task output, paths and unreviewed result fields', () => {
+  const facts = { status: 'failed', reason: 'TIMEOUT', exitCode: null, durationMs: 5000,
+    mode: 'read-only', enforcement: 'partial', outputIncomplete: false, truncated: false };
+  const diagnostic = runnerFacts({ ...facts, stdout: 'synthetic-secret', stderr: 'synthetic-secret',
+    projectPath: 'synthetic-secret', argv: ['synthetic-secret'], futureField: 'synthetic-secret' });
+  assert.deepEqual(JSON.parse(diagnostic), facts);
+  assert.ok(!diagnostic.includes('synthetic-secret'));
+});
+for (const [label, code, expected, exit] of [
+  ['unicode', "process.stdout.write('中文😀');process.stderr.write('diagnostic');", 'passed', 0],
+  ['nonzero', "console.log('success');process.exitCode=7;", 'failed', 7],
+  ['overflow', "process.stdout.write('x'.repeat(100000));", 'passed', 0],
+  ['redaction', "process.stdout.write('synthetic-secret');", 'passed', 0],
 ]) {
-  test(`real confined runner: ${expected}/${exit}, no npm/project scripts or unconfined fallback`, { timeout: 15000 }, async t => {
+  test(`real confined runner: ${label} ${expected}/${exit}, no npm/project scripts or unconfined fallback`, { timeout: 15000 }, async t => {
     const ctx = await services(t);
     // Finite-exit cases test exit facts, not a 1s startup race under parallel sandbox load.
     // The dedicated timeout case below retains the actual 1s deadline.
     const result = await runTask({ ...task, timeoutSeconds: 5 }, ['synthetic-secret'], AbortSignal.timeout(10000), signal => launch(ctx, code, signal));
-    assert.equal(result.status, expected); assert.equal(result.exitCode, exit);
-    assert.ok(result.startedAt); assert.ok(result.endedAt); assert.ok(result.durationMs >= 0);
+    const facts = runnerFacts(result);
+    assert.equal(result.status, expected, facts); assert.equal(result.exitCode, exit, facts);
+    assert.ok(result.startedAt, facts); assert.ok(result.endedAt, facts); assert.ok(result.durationMs >= 0, facts);
     assert.ok(!JSON.stringify(result).includes('synthetic-secret'));
     if (code.includes('100000')) { assert.equal(result.truncated, true); assert.equal(result.stdout, '[withheld]'); }
     if (code.includes('中文')) assert.equal(result.stdout, '中文😀');

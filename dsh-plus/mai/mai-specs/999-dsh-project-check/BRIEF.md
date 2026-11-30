@@ -46,19 +46,28 @@
 ## 上下文索引
 
 - [素材索引](context/_INDEX.md)
-- [PRD：第 2 步产物，本轮设计工作基线](02-prd/PRD.md)
-- [技术设计：第 4 步收缩稿，无文件导出](03-design/TECH_DESIGN.md)
-- [供评审的代码设计：未实现示意](03-design/CODE_DESIGN.md)
-- [第 4 步设计评审：含最新收缩版结论](04-design-review/design_review.md)
-- [第 4 步修复复核记录](04-design-review/fix_recheck.md)
-- [最新范围收缩与复评：仅设计层通过](04-design-review/scope_recheck.md)
-- [第 5 步测试计划：仅规划，全部业务用例待执行](05-test-plan/TEST_PLAN.md)
-- [第 6 步实施记录：核心源码与本地开发验证收尾，139 项通过、1 项 EPERM 受阻，宿主/装包门槛未闭环](06-implementation/IMPLEMENTATION.md)
-- [第 6 步最新增量：取消/卸载竞态修复，142 项通过、1 项受阻；阶段集成门槛仍未闭环](06-implementation/lifecycle_recheck.md)
-- [第 7 步代码初评：执行证据 P1 与 Git 状态 P2](07-code-review/code_review.md)
-- [第 7 步修复复评：两项源码发现关闭，147 项通过、1 项受阻；交付条件保留](07-code-review/fix_recheck.md)
-- [第 7 步独立装包增量：离线临时安装、真实 patch/Loader 和卸载 1/1 通过，清理零残留](07-code-review/package_recheck.md)
-- [第 8 步实际验收：预检和自动化复核已执行，整体验收受阻、不结项](08-acceptance/ACCEPTANCE.md)
+- [PRD：评语整改轮已获用户确认，AC-01～16 已映射到更新后的测试计划](02-prd/PRD.md)
+- [技术设计：整改轮已按 DR-01/02 修订，§7 为当前方案与 R-T01～07 任务](03-design/TECH_DESIGN.md)
+- [供评审的代码设计：保留核心契约，新增环境与路径修复 F～H 示意，非实现证据](03-design/CODE_DESIGN.md)
+- [第4步登记评审：最新Windows/full部署方案需要修改，前轮DR-01/02修复保留](04-design-review/design_review.md)
+- [Windows/full定向评审：同执行世界契约、候选比较、WF-01/02与有界可行性交接](04-design-review/windows_full_recheck.md)
+- [第 4 步修复复核：DR-01/02 设计关闭，执行条件保留](04-design-review/fix_recheck.md)
+- [历史首版范围收缩与复评：不覆盖本轮新增 AC](04-design-review/scope_recheck.md)
+- [第 5 步测试计划：整改轮已更新，保留 TC-01～10、增补 TC-11～13；本轮仅规划未执行](05-test-plan/TEST_PLAN.md)
+- [第6步前轮增量：装包契约修复及回归170项/167通过/0失败/3跳过；本轮安装另见package_recheck](06-implementation/IMPLEMENTATION.md)
+- [第 6 步历史增量：取消/卸载竞态修复，142 项通过、1 项受阻](06-implementation/lifecycle_recheck.md)
+- [第 6 步本轮 R-T01/02：精确版本/只读预检与路径断言已实施，167 项中 164 通过、0 失败、3 跳过；macOS/真实宿主仍待验](06-implementation/toolchain_path_recheck.md)
+- [R-T03 公开来源与根入口：Fork 关系/固定文件已核查，导航/清单/分阶段说明已交付；干净构建和交付引用未完成](06-implementation/fork_source_recheck.md)
+- [隔离克隆核验：已获仅源码获取授权，三次连接失败/超时，均已最终清理；本地 Git 来源证据仍缺](06-implementation/fork_clone_recheck.md)
+- [宿主复现说明：唯一详细步骤维护点，候选命令不等于执行通过](../../docs/host-reproduction.md)
+- [公开来源清单：固定目标/观察 HEAD 分列，未知交付身份和制品保持未完成](../../docs/host-baseline.json)
+- [第 7 步当前评审：CR-PKG01过时包清单已修复；Windows默认partial与full部署存在能力前置冲突；保留历史发现](07-code-review/code_review.md)
+- [第7步前轮复评：CR-PKG01关闭，170项中167通过/0失败/3跳过；不升级为完整交付](07-code-review/fix_recheck.md)
+- [最新35文件独立离线装包：1/1通过，精确engines/toolchain和真实Loader拒绝/报告/卸载；历史33文件保留](07-code-review/package_recheck.md)
+- [当前验收：装包局部缺口关闭；主套件一次失败和有限复跑均保留，TC/AC不签署、整体blocked](08-acceptance/ACCEPTANCE.md)
+- [本轮证据：当前tarball/45文件指纹、离线安装、主套件失败/复跑和清理](08-acceptance/evidence/authorized-package-windows-review.json)
+- [第二轮证据：45文件指纹、170项结果、装包红绿灯、第四次clone与定点fetch失败/清理、provider能力复核](08-acceptance/evidence/feedback-round-2.json)
+- [前轮整改证据：43文件输入快照、168项结果及三项跳过/清理](08-acceptance/evidence/remediation-recheck.json)
 - [插件安装和使用手册：离线安装、部署、四工具、排障与卸载，非发布通过声明](../../docs/dsh-project-check-install-and-usage.md)
 - 以下为历史导出研究，不是首版依赖：
 - [G-03 路线 A 能力可行性设计：历史未实现候选](03-design/G03_EXPORT_CAPABILITY.md)
@@ -66,7 +75,51 @@
 - [G-03 隔离探针验证归档：实测证据](04-design-review/probe_recheck.md)
 - [G-03 第四轮严格共享组合探针：当前候选失败](04-design-review/strict_probe_recheck.md)
 
-## 阶段记录（前轮结论保留为历史，最新见第 8 步）
+## 当前接续：授权离线新包与Windows/full定向评审（2026-11-26）
+
+用户明确允许自清理临时目录离线新包安装、禁用全部生命周期脚本；同时先评审满足既定Windows/full的宿主，不降低标准、不自动启动宿主或连接模型，随后要求继续。按既有standard Profile顺序调用本地实施/代码复评/设计评审职责，同助手自评，无独立子Agent；相关recall为空，未新建记忆。
+
+测试窄调整：子npm的CLI层强制offline/ignore-scripts、自有根内cache，记录真实tarball摘要；生产src/package/lock/策略、PRD/技术设计/测试计划未改。strict构建退出0，**当前35文件包离线安装/真实Loader套件1/1通过**，安装后engines/toolchain、发现/预览、never拒绝/零启动、同会话报告、四工具卸载及项目文件不变均通过。缓存/安装树自清理，新增受观察dsh根0、包根tgz0；旧未知目录保留。复用已装宿主peers，仅嵌入app-boot/Loader，不是干净Fork宿主、UI批准或full执行证明。
+
+主回归首次**170/166通过/1失败/3跳过**：原有限direct-Node runner预期passed实际failed，约5501ms；无源码/超时/权限改动，定点11/11及一次同默认并发复跑**170/167/0/3**。**间歇性失败根因未确认，保持待定位，不改为skip、不以复跑绿关闭。** 三跳过仍是两项macOS和一项后代EPERM。
+
+Windows/full定向评审结论为**需要修改部署能力方案**：WF-01默认ACL恒partial、WF-02容器/VM包装与同世界身份/路径/管理范围契约不符。优先调查可审核的原生同世界Windows/full候选并做有界可行性设计；未知后端不盲装宿主，不自动编码/装驱动/启用虚拟化、不改核心或full门槛。详见上述评审和证据入口。
+
+当前35文件局部安装缺口已关闭；B-01交互/用户审批、B-02full/npm/后代、B-03固定Fork→构建→实际入口、macOS及新增间歇回归仍保留。**整体blocked，0完整TC签署/6部分待验/7受阻，16条AC未完整签署；Phase=draft、ROADMAP不前移。** 无CLI/Web/模型启动、凭据读取、提权、ACL扩大、hooks、提交/推送/发布。以下历史关于“新包待安装”仅为当轮事实，不再作为当前局部安装阻塞。
+
+## 前轮接续：第二轮评语整改（2026-11-25）
+
+用户要求使用my-infra再做一轮、达到评语要求并继续执行；主编排者据连续授权安排 my-implement-code → my-review-code → 既有验收复核。mai=0.0.14；doctor=1，旧Codex Agent/规则链接与state漂移保留不覆盖；本地Skill可读，同助手顺序实施/自评，无独立子Agent；implement/code-review recall为空。有效standard Profile、PRD/设计/测试计划及安全门槛不变。
+
+完成CR-PKG01：原装包33断言对当前35文件实际失败（退出1），改共享显式完整白名单；新增普通测试真实pack dry-run及缺失/额外/等量替换负例，强化opt-in安装后engines/toolchain字节对照。strict build和全量 **170项/167通过/0失败/3跳过**，定点2/2，安装脚本语法通过；未执行新包安装/Loader，不用历史33文件1/1替代。仅改三个测试文件与必要证据/入口，生产源码/package/lock/策略不变。
+
+本轮refs查询恢复成功，第四次隔离clone超时，固定commit浅fetch发生curl28/expected packfile，均未取得可用Git仓库，最终自有临时根全部清理。进一步只读确认当前已安装sandbox-local源码及lib：Windows默认唯一windows-acl恒报partial，而当前部署要求full；该能力冲突不能靠重复安装/测试关闭，也不证明当前包与选定ForkSHA相同。优先由用户/部署者落实真实兼容full provider；如改执行平台或范围，先选择并评审，不擅自降低full、替换Windows必验或使用自称full的runner覆盖。
+
+总体仍 **blocked：0完整TC签署/6部分待验/7受阻，AC-01～16未完整签署**。剩余新包安装、固定Fork交付/干净宿主依赖图、真实审批/npm/后代/renderer及macOS条件各自保留；安装/hooks/宿主或模型启动不从一般继续请求默认为授权。Phase=draft，ROADMAP不前移，无提交/推送或凭据读取。以下各轮记录保留原事实。
+
+## 前轮整改状态
+
+用户要求“重新按步骤更新一遍，从prd开始到验收”，随后明确“确认 PRD，继续更新技术设计”。PRD 已获确认，需求与 AC 仍仅在该处维护；原 AC-01～13 保留，新增 AC-14～16。本轮完成 TECH_DESIGN 与 CODE_DESIGN 增量更新：固定 Fork/根入口/干净宿主来源链、精确 engines/纯版本判断/只读预检、测试 realpath 断言与不变生产读取边界，以及真实批准/拒绝/取消/卸载的文件级任务和证据要求。
+
+随后用户明确“确认技术设计，进入 Feature 999 的设计评审与修复”。本轮先初评落盘（2 项 P1，无新增 P0），再修订设计并自复评：DR-01 统一部署预检与生产对可信 npm CLI 的规范解析/元数据定位；DR-02 补齐 root/Node/CLI 完整规范路径断言和测试专用 npm 路径前置，不放宽生产读取边界。最终为有条件通过，仅设计层；同一助手自复核，不冒称独立评审或运行验证。
+
+第 4 步仅修改两份设计、评审/复核和本索引，未运行产品测试或改生产实现；设计条件保留。随后用户“确认设计评审结果，进入 Feature 999 第 5 步，更新测试计划”。本轮完成原计划增量更新：保留 TC-01～10，新增 TC-11 固定 Fork 从根入口干净复现、TC-12 精确版本/只读预检及 DR-01 正负例、TC-13 macOS 真别名/完整 argv 与 Windows 读取安全回归；逐项映射 AC-01～16，明确 M1/M2/M3、历史局部证据复用与变更后复验，不把规划当执行或签署。
+
+计划已落实第 4 步测试交接条件；其余由后续责任人落实：用户/部署者提供 Fork 身份/权限、安装/联网/连接授权、真实交互及审批参与、full provider；验证者落实 macOS 真别名及合法精确工具链。条件不足阻塞对应实施/执行与最终签署，不降级旧业务 AC，也不阻塞无需这些环境的 R-T01/02 整改编码规划。
+
+第 5 步本轮仅修改 TEST_PLAN 与本索引，未改 PRD、设计/评审、生产源码、测试、package/lock、验收历史或运行策略；未安装、启动宿主、创建 Fork/推送或重跑产品测试。静态文档检查不算业务测试，历史验收 blocked 与 Phase=draft、ROADMAP 保持。随后用户明确“确认更新后的测试计划，进入 Feature 999 第 6 步，优先实施 R-T01/02”，并要求继续。现已完成精确 engines/锁根/纯版本消费、只读预检与安全正负例、root/Node/CLI 完整规范路径断言、测试专用可信 CLI 输入；README/手册同步源码预检与 tarball 人工核查。全量 npm test 含 strict build 为 **167 项：164 通过、0 失败、3 跳过**（macOS 原生别名 discovery/runtime 各一项，既有后代 EPERM 一项）；实际可信工具链预检退出 0、非法相对路径退出 1，pack dry-run 35 文件，无新增 tgz/夹具残留。详见本轮实施记录，开发测试不签署 AC-15/16。
+
+本轮未改生产 MetadataReader/containment、coordinator/runner/schema、前序需求/设计/计划、验收历史或运行策略；未安装、启动交互宿主、创建/推送 Fork、连接模型或降低 full 要求。R-T01/02 代码整改已交付，真实 Node 不匹配环境、AC-16 macOS、固定 Fork/从零宿主、真实 UI/npm/后代和新制品安装仍待补。以上为第 6 步交付时状态。随后用户明确授权进入第 7 步、评审并修复本轮 R-T01/02；初评确认 CR-T01/P1：从源码目录真实别名启动 checker 时，词法 URL main 判断跳过预检，未知参数也静默退出 0。初评先落盘，再按 my-implement-code 定点改用 main 身份/realpath fallback，并新增普通/别名入口有效及失败诊断、缺 manifest 和 import-only 回归；修复前新增项失败，修复后全量 strict build + npm test **168 项：165 通过、0 失败、3 跳过**，定点 76 项中 74 通过、2 macOS 跳过。CR-T01 复评关闭，无其他已确认新增阻断源码问题，结论仅为开发增量有条件合并，不签署 AC-15/16 或完整交付。
+
+本轮第 7 步仅改 checker/environment 回归、README/手册与评审/索引，未修改前序规格、生产读取/审批/运行策略或验收历史；pack dry-run 35 文件，未安装/创建 tgz，已清理自建夹具。以上为第 7 步结束时状态，不自动进入第 8 步。随后用户要求继续并提供新创建的 Fork `https://github.com/gonggang1983/deepseek-harness`，本轮按已说明的只读来源/文档范围实施 R-T03 可确定部分：公开 HTML 确认 Fork 关系，ls-remote 观察 master=`4b399c39a6d1479cd84ca591b4d7c88e24d38a96`，**不同于设计固定 SHA，不自动升级**；固定 commit 下 package 与 pnpm-lock 的响应字节摘要与官方同 commit 一致。新增仓库根 README、host-baseline.json 和 host-reproduction.md，插件 README/手册引用同一详细步骤。实际 pnpm 声明为 11.28.5，未安装/执行。公开文件可读不等于本地 Git 可达性、固定交付引用或源码→运行制品链已验证。
+
+R-T03 **部分完成**，新文档/清单结构与链接检查退出 0，pack dry-run 35 文件，5 个前轮源码/测试指纹未变；未重跑产品 build/test，168/165/0/3 仍是前轮证据。未克隆/安装/执行宿主 lifecycle/推送/启动 UI；交付 ref/commit、插件工作区完整快照、新制品/模块图与实际启动仍未完成，不能签署 AC-14/TC-11/B-03。以上为来源文档交付时状态。随后用户明确授权仓库外临时目录联网克隆，仅核验固定 commit、锁和布局，并自动清理；不安装、不运行 hooks、不启动宿主、不进入第 8 步。实际两次 clone 均退出 128（连接重置、无法连接 github.com:443）；用户再次明确相同授权后第三次超时（ETIMEDOUT）。三次均未获得可用克隆，后续 Git 对象/锁/blob/源码布局检查未执行，不能宣称已补齐本地来源证据。前两次清理成功，第三次初始 EPERM 后核对精确自有目录仅剩空 hooks，补清理并于 2026-11-24T10:16:39.1138557Z 确认本轮目录均已移除；未提权或宽泛终止进程。详见隔离克隆记录与来源清单。本轮仅更新证据文档/索引，无产品源码/依赖变更或产品测试重跑。当前暂停重试，等待 Git HTTPS 网络可用；源码获取已有授权，安装/原生构建/交互仍另行落实。Phase=draft、历史 blocked 与 ROADMAP 保持，不自动进入第 8 步。
+
+随后用户授权“可以的话，继续第8步”，并要求“继续处理直到第8步完成”。本轮已完成当前环境/授权下可执行的第 8 步续验及记录：可信精确工具链预检退出 0，相对 CLI 负例按预期退出 1；两次实际 npm test 含 strict build 均退出 0，最终完整捕获 **168 项：165 通过、0 失败、3 跳过**。首次摘要提取未匹配默认 reporter、一次包装正则 SyntaxError 在测试启动前失败，均已如实归档；修正的是内联采集命令，不是产品源码。43 输入文件聚合摘要在测试前后及最终检查一致。新增受观察 dsh 临时目录为 0，包根无 tgz，保留未知旧目录，不作整个 OS 零副作用承诺。
+
+当前有效验收口径：TC-01～13 为 **0 项完整签署、6 项部分通过/待核验、7 项受阻**，AC-01～16 均未完整签署；两项 macOS 原生别名跳过、后代 EPERM 与 provider partial、真实 UI/full/npm/后代旅程、Fork 本地来源/构建/模块图及新包安装复验仍缺。本轮仅更新 ACCEPTANCE 当前结论、新增整改证据并同步根/插件 README 和本索引，保留历史 148/147/0/1 等原事实；没有安装、运行 hooks、启动宿主/模型、提交/推送、修改规格/源码/测试或下调 full。**本轮可执行验收工作已收束，不等于整体通过。** Phase=draft、ROADMAP 不前移；后续需落实网络、干净构建/安装/启动的明确授权、可参与审批的交互/full 环境及 macOS 条件才能继续签署，不能靠重复自动测试关闭这些门槛。
+
+## 阶段记录（以下为历史，当前整改状态见上节）
 
 - 第 1 步：Feature 已创建；用户已授权进入第 2 步。
 - 第 2 步：PRD 已编写；用户本轮要求进入下一步，采用现有 PRD 为设计工作基线，不改写原需求文档。

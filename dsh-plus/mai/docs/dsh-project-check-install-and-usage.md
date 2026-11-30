@@ -4,13 +4,20 @@
 
 适用插件：`dsh-project-check@0.1.0`，仓库代码根为 `dsh-plus/mai/`。当前是 TypeScript ESM 开发增量，尚未发布到 npm registry，不应按名称下载未经核实的同名包。
 
-**本轮验收已收束为受阻，未通过、未结项。** 用户确认目前没有 DSH 交互界面，真实批准/取消/展示无法验收。本手册不是发布通过声明；安装成功不代表脚本可运行。
+**历史实际验收收束为受阻，未通过、未结项；本轮 R-T01/02 为开发整改，不是重新验收。** 用户确认目前没有 DSH 交互界面，真实批准/取消/展示无法验收。本手册不是发布通过声明；安装成功不代表脚本可运行。
 
-- strict 构建通过；自动测试 148 项：147 通过、0 失败、1 项后代 EPERM 受阻跳过。
-- 历史独立离线 tarball/真实 patch/Loader 验证 1/1 通过，覆盖加载、发现、预览、never-policy 拒绝、报告与卸载。
+- 第 7 步复评 strict 构建通过；自动测试 **168 项：165 通过、0 失败、3 跳过**（2 个 macOS 原生别名子项缺平台，1 个既有后代 EPERM 受阻）。已修复源码目录别名导致预检静默退出 0 的 P1，补真实入口别名与 import-only 回归，先红后绿；详见[本轮修复复评](../mai-specs/999-dsh-project-check/07-code-review/fix_recheck.md)。[第 6 步 167/164/0/3](../mai-specs/999-dsh-project-check/06-implementation/toolchain_path_recheck.md) 与历史验收 148/147/0/1 保留为历史，不改写。
+- 2026-11-26明确授权后，**当前35文件新包**在自清理临时目录离线安装，全部生命周期脚本禁用；真实patch/Loader、安装后engines/toolchain、发现/预览、never-policy拒绝、报告及四工具卸载**1/1通过**，cache与安装树清理。仍复用既有host peers，不是干净Fork构建或UI批准执行。详见[装包记录](../mai-specs/999-dsh-project-check/07-code-review/package_recheck.md)。
+- 本轮主套件首次170项中166通过/1失败/3跳过；原runner定点11/11和一次同默认并发复跑170/167/0/3通过，未改代码或超时。间歇runner失败保留待定位，不能用复跑覆盖首次结果。[Windows/full定向评审](../mai-specs/999-dsh-project-check/04-design-review/windows_full_recheck.md)需要修改部署能力方案，未自动启用新后端或宿主。
 - 真实 UI、Windows npm argv/pre/post、后代终止、固定制品与设计源码 SHA 对应仍未完整验证。
 
 [验收记录](../mai-specs/999-dsh-project-check/08-acceptance/ACCEPTANCE.md)。本文件为仓库配套手册，位于 docs/，**不在当前 tarball 白名单内**；分发离线包时请另附本手册。
+
+### 1.1 固定 Fork 与宿主复现入口
+
+用户已提供 [自有 DSH Fork](https://github.com/gonggang1983/deepseek-harness)。宿主从零复现的详细步骤唯一维护在 [host-reproduction.md](host-reproduction.md)，公开身份/锁摘要及未完成字段见 [host-baseline.json](host-baseline.json)。已只读核验 Fork 关系和固定 commit 的若干公开文件；尚未克隆、构建或启动该 Fork。观察到的 master 与设计固定 commit 不同，不直接追随默认分支。
+
+下文 §4.2/§5 保留的是已有宿主局部部署示例，不是新 Fork 干净构建的成功记录，不能用 legacy-peer-deps/临时 peers 或同版 registry CLI 关闭 AC-14。新基线按宿主复现说明逐项过门槛；未知交付 commit/空制品清单不是通过。本说明及来源清单也不在当前 tarball 内，应随源码或作为配套文档另附。
 
 ## 2. 功能和安全边界
 
@@ -21,6 +28,8 @@
 ## 3. 安装前提
 
 已验证开发组合：**Windows x64、Node 24.18.0、npm 11.16.0、DSH 0.2.2-rc.3、Cordis 4.1.0**。Git 可选，缺失应报告变更证据不足，不能虚构 clean。其他平台/版本未测，不作兼容承诺。
+
+**执行门槛精确为 Node 24.18.0 / npm 11.16.0**：package engines、lock 根、纯判断与生产一致；不是 `>=24.9.0` 兼容承诺。engines 通常只是安装告警，生产仍拒绝不匹配；不修改全局 engine-strict，不自动安装/切换版本。
 
 完整宿主需 tools/fs/approval/subprocess/sandboxPolicy/sandbox、有效 session/turn 及审批流程；仅 tools/fs 可独立发现。精确 peers 见插件 package.json；插件不自带 DSH UI、不配置模型账号。没有界面时可准备构建或获准运行隔离测试，不能完成真实批准旅程。
 
@@ -33,9 +42,32 @@
 | npmCliPath | 可信 npm 11.16.0 的 bin/npm-cli.js 绝对路径，不是 npm.cmd |
 | requireFullEnforcement | 示例为 true；当前 provider 实测 partial，必须拒绝不满足 full 的执行，不为测试调低要求 |
 
+### 3.1 安装/构建前的只读核查
+
+源码用户在 `dsh-plus/mai` 中先明确可信 npm CLI 绝对路径，再运行：
+
+```powershell check-environment.ps1
+node scripts/check-environment.mjs --npm-cli 'C:/REPLACE/trusted/node_modules/npm/bin/npm-cli.js'
+```
+
+源码入口也可用 `npm run check:environment -- --npm-cli <可信绝对路径>`。直接 node 入口不依赖 dist/已装 peers；脚本不 spawn、不执行 npm/项目脚本、不写盘、不从 PATH/项目 node_modules 猜测、不自动修复。Node 不匹配先拒绝，不探测 npm 路径。参数只接受一次 `--npm-cli` 和一个绝对路径，未知/重复/缺值/相对输入均非零退出。
+
+CLI 输入先 realpath，再以规范 CLI 的 dirname/../package.json 定位元数据；允许可解析可信 CLI 别名，但 package.json 自身链接/目录仍拒绝。每文件上限 1 MiB，有读取前后身份/大小/时间核查；非法 UTF-8/JSON、不稳定或版本/包名错误均退出 1，固定安全码与建议，不打印路径、原始异常或文件内容。退出 0 的 ENVIRONMENT_OK **仅说明元数据匹配**，不证明 npm 来源、不消除 TOCTOU、不授予审批/full 能力。
+
+**tarball 不包含 scripts，本命令只适用于源码；安装后的同名 npm script 也不可当可用入口。** 离线包用户按以下同等人工核查，不能运行项目 npm 来“验证可信版本”：
+
+1. 核对包 engines 与部署入口实际运行的 `node --version` 精确为 24.18.0；配置 Node 还必须与运行宿主映射到同一二进制/执行世界。
+2. 用受控文件工具解析部署者显式可信 CLI 的实际路径，确认普通文件；由其规范目录的上一级定位 package.json，不按别名目录定位，不执行该 CLI。
+3. 对该元数据路径先检查本身不是链接/目录，再做不超过 1 MiB 的 UTF-8/JSON 读取，核对 name=npm、version=11.16.0；CLI 同样不超过 1 MiB。核对读取前后身份/大小/时间，无法确认或有变化就停止，不把 `npm --version` 输出当等价检查。
+4. 另核对来源/固定宿主服务及 full 策略；生产仍逐次校验可信文件摘要、当前 Node、计划/策略并经宿主审批。人工核查不替代运行门槛。
+
+### 3.2 路径测试输入（仅验证者）
+
+`DSH_PROJECT_CHECK_TEST_NPM_CLI` 仅是测试进程的可信绝对路径，支持 CLI 普通路径/别名，不加入产品 schema。Windows 未设置时可用既有相邻 npm；非 Windows 缺值单列受阻，不猜 PATH/Homebrew。显式相对/悬空/非普通文件/错误 metadata 失败，不以 skip 吞掉。Windows 别名回归不替代 macOS `/var` 与 `/private/var` 真别名及完整 runtime 验证；缺平台保留 AC-16 待验。
+
 ## 4. 构建与离线安装
 
-以下是**部署者审阅后手动执行的示例**；本次编写手册未执行安装或启动宿主。替换所有 C:/REPLACE 路径，使用已授权的隔离部署目录，不默认修改个人 DSH_HOME。
+以下是**部署者审阅后手动执行的示例**，不是本次授权续验自动部署到用户环境的步骤；本次仅执行了上述临时离线包测试，未启动CLI/Web/交互宿主。替换所有 C:/REPLACE 路径，使用已授权的隔离部署目录，不默认修改个人 DSH_HOME。
 
 ### 4.1 构建和打包
 
@@ -51,7 +83,7 @@ npm pack --ignore-scripts
 Get-FileHash -Algorithm SHA256 './dsh-project-check-0.1.0.tgz'
 ```
 
-**任一步失败即停止**，不要打包陈旧 dist。当前包白名单：dist、README.md、package.json、cordis.patch.example.yml；历史实测 33 文件，不包含源码/测试/过程文档/node_modules/手册。记录本次实际包的 SHA-256，不照抄历史 dry-run 摘要。
+**任一步失败即停止**，不要打包陈旧 dist。当前包白名单：dist、README.md、package.json、cordis.patch.example.yml；历史实测33文件，新增toolchain编译模块后的当前35文件包已获授权完成一次局部安装/Loader复验，不包含 scripts/源码/测试/过程文档/node_modules/手册。记录本次实际包的 SHA-256，不照抄历史 dry-run 摘要。
 
 若源码依赖未装，需另行批准并准备锁定依赖/离线缓存。缓存齐全时可由部署者明确执行 `npm ci --offline --ignore-scripts --no-audit --no-fund`；缓存缺失就停止，不去掉 offline 联网重试。禁用 hooks 不表示显式 build/test 不执行。
 

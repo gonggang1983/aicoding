@@ -1,4 +1,5 @@
 import { limits } from './limits.js';
+import { executionVersions } from './toolchain.js';
 
 export interface Task {
   readonly id: string;
@@ -103,7 +104,10 @@ export function toolchainBlockers(pkg: unknown, conflictingLockfile: boolean): r
   if (declaration !== undefined) {
     if (typeof declaration !== 'string' || !/^[a-z][a-z0-9-]*@[^\s]+$/.test(declaration)) blockers.push('INVALID_PACKAGE_MANAGER');
     else if (!declaration.startsWith('npm@')) blockers.push('UNSUPPORTED_PACKAGE_MANAGER');
-    else if (!/^npm@11\.16\.0(?:\+sha(?:224|256|384|512)\.[a-fA-F0-9]+)?$/.test(declaration)) blockers.push('NPM_VERSION_MISMATCH');
+    else {
+      const match = /^npm@([0-9]+\.[0-9]+\.[0-9]+)(?:\+sha(?:224|256|384|512)\.[a-fA-F0-9]+)?$/.exec(declaration);
+      if (match?.[1] !== executionVersions.npm) blockers.push('NPM_VERSION_MISMATCH');
+    }
   }
   if (conflictingLockfile) blockers.push('CONFLICTING_LOCKFILE');
   return Object.freeze(blockers);

@@ -1,5 +1,60 @@
 # Feature 999：代码评审
 
+## 第二轮评语整改：装包契约与能力复核（2026-11-25，当前）
+
+按用户连续授权、my-review-code 与 standard Profile 核对 [PRD AC-12/14/15/16](../02-prd/PRD.md)、设计 §7/T-08、既有 TC-01/09/11～13。同一助手自评，未启用独立子 Agent。比较 HEAD=`a17f72372f9ccda1047b3b9ba21b942a0a56dc37` 加既有工作区；staged 为空，保留全部前轮修改。范围仅 packaging 测试、两个新增 package-manifest 测试文件及相关入口/证据；当前文件审查，不把前轮生产改动归因到本轮。初评发现已在用户前一轮核查答复确认，本记录在本次修复后补记，不宣称先于修复落盘。
+
+### CR-PKG01 / P1 / 阻断当前新包装包验证：33 文件断言已过时
+
+修复前 `tests/packaging/package.test.mjs:44` 硬编码 entryCount=33，但实际 dry-run 为35（新增 toolchain.js/.d.ts）。执行到安装前断言即失败；历史33文件安装1/1不能覆盖当前包。修复前仅用实际 dry-run+原断言复现，退出1/35≠33，没有越权安装。当前采用共享显式完整清单，普通 npm test 增加真实 dry-run；opt-in 安装套件复用，并增加安装后 engines/toolchain 核对。复核结论及最终指纹见 [fix_recheck](fix_recheck.md)。**源码/测试契约缺陷已关闭；新包真实安装和 Loader 仍待验。**
+
+### 能力条件澄清：不是重装即可得到 Windows full
+
+只读核对当前已安装 sandbox-local 0.2.2-rc.3：`src/index.ts:184/206/590` 与实际包 `lib/index.js:190/205` 均明确 win32 内置唯一 windows-acl，强制执行为 partial；插件 `src/host-runtime.ts:86` 在 requireFullEnforcement=true 时拒绝非full。该条件是能力/设计输入冲突，不是当前新增生产 bug；也不证明已安装包等于固定 Fork SHA。**不能继续把 full 缺口仅描述成等待安装/重试。** 需实际可信且与当前执行世界相容的 full provider，或先由用户选择并评审平台/范围调整；不得设置 runnerCommand 冒充full、改 provider 返回值、降低部署要求或无约束重试。保持受影响旅程阻塞。
+
+本轮未确认其他阻断这三个测试文件的新问题；变更没有触及生产读取/审批/runner/package/lock。全量170/167/0/3、定点2/2、35文件dry-run通过；安装后新增断言只审查/语法检查，未实际运行。总体为**仅此开发测试增量有条件合并，不能发布或签署完整交付**。证据：[feedback-round-2.json](../08-acceptance/evidence/feedback-round-2.json)。mai doctor退出1的链接漂移已公开保留，未自动sync覆盖；本地Skill可读不等于子Agent入口可用。
+
+## 前轮 R-T01/02 初评（保留历史）
+
+用户授权“进入 Feature 999 第 7 步，评审并修复本轮 R-T01/02 代码”。按本作用域 my-review-code、共享阶段契约与 standard Profile 增量维护；本 Skill 无独立模板，沿用报告结构。memory recall(code-review) 返回空，不创建/绑定记忆。同一助手先初评落盘，再切换实施职责定点修复并复评，不冒称第二人独立审查，不进入第 8 步。
+
+有效来源：[PRD](../02-prd/PRD.md) AC-15/16 与回归 AC-11、[设计 §7.2/7.3](../03-design/TECH_DESIGN.md)、CODE_DESIGN F/G、DR-01/02、[TC-12/13](../05-test-plan/TEST_PLAN.md)、[本轮实施](../06-implementation/toolchain_path_recheck.md)。预期：清单/预检/生产精确版本一致；CLI 先规范化再定位 metadata，但 metadata 链接仍拒绝；零 spawn/写盘预检须真实运行且失败有安全诊断；完整 root/Node/CLI/argv 严格断言，不放宽生产边界。
+
+### 范围与基线
+
+HEAD=`a17f72372f9ccda1047b3b9ba21b942a0a56dc37`，staged 为空。检查 unstaged diff 与全部相关 untracked 文件；不将 PRD/设计/计划的前序工作区修改归因到本阶段。审查 package/lock、src/toolchain/config/host-runtime、scripts/check-environment、tests/toolchain/environment/runtime-toolchain/helpers/plugin/runtime-plugin 及 README/手册；追踪 MetadataReader、coordinator、schema/launch/approval，不做全仓审查或安装。下文历史初评的 HEAD/全部插件 untracked 状态不适用于本轮。
+
+关键初评 SHA-256（包根相对路径）：
+
+| 文件 | SHA-256 |
+|---|---|
+| scripts/check-environment.mjs | 30F761F38CF78A79BE59DD99C4C96C1556E79131A05D6FE7B3D3F25F261CF568 |
+| tests/environment.test.mjs | 6B3C84B26A61C7956C85DE2079A1402FFD7963667B7758DE924FCCA56FA11FC7 |
+| tests/runtime-plugin.test.mjs | 8FC3308F53B42FF18E6FD11060A3E7B89C2C5DF34BEF11338E91AEC4B34D4A9C |
+| tests/plugin.test.mjs | 2D39CC580FC1FC88B17C09B3BE72AE88615C7D729042A8C5224AC0AF1AF4E5C2 |
+| src/toolchain.ts | C0A453712A5C7A25F3F13F9D7EE5DABD7FF812F902A793791A3B805BC4858725 |
+| src/config.ts | ACD8A5A2560562FEA06A3D8536D3D59823161A78C205A05C82A47EEA8BC5EB5C |
+| src/host-runtime.ts | 034FD8614C058DD5CDC88DF7175770C628BBD63CD0EC1103E1A55B171149FE72 |
+
+### CR-T01 / P1 / 阻断本轮：从源码目录别名启动预检会跳过所有检查并退出 0
+
+- 初评位置：`scripts/check-environment.mjs:74–79`；现有 `tests/environment.test.mjs:119–135` 只通过普通 source 路径启动 checker，npm CLI 别名测试不覆盖 checker 自身入口别名。
+- 触发：Node 从目录 junction/symlink（包括 macOS /var 类型父目录别名）执行该源码脚本。process.argv[1] 保留调用路径，ESM import.meta.url 则可能为 realpath。
+- 机制：pathToFileURL(resolve(argv[1])) 只做词法绝对化，不解析别名；与 import.meta.url 不等使 main 分支完全不执行。没有 ENV_ARGUMENTS/ENV_NODE_VERSION 或任何诊断，默认 exit=0。
+- 影响：错误输入/不匹配环境可能被部署者自动流程误认为预检成功；违反 AC-15 和 TC-12 的失败非零、安全诊断契约。这是 R-T01 新增脚本的缺陷，不是生产 snapshot 绕过，也未声称任意项目已获执行权限。无 P0 证据。
+- 实测证据：Windows x64/Node v24.18.0 的自清理隔离副本（仅 manifest+checker，无 dist/peers），同一个 `--unknown`：普通路径 status=1/stdout=ENV_ARGUMENTS；真实 junction 路径 status=0/stdout=""/stderr=""。探针退出 0 表示观察成功，不是产品通过。随后现有 environment+toolchain 13/13 仍通过，确认测试盲点。
+- 最小修复：采用运行时实际 main 身份判断，并在不具备该属性的 Node 中用真实入口路径比较，避免仅字符串 URL 判断。保留被 import 时零输出/不触发预检；不更改生产读取/审批。增加普通/源码别名入口、有效与非法输入、缺 manifest 的失败诊断及 import-only 子进程回归，先红后绿。
+
+### 其余核查与待验
+
+版本纯规则与 package/lock 消费一致，config 完整语法保留；snapshot 仍校验映射 Node、文件摘要和 policy。DR-01 canonical CLI metadata 定位与 metadata 本身链接拒绝保持；DR-02 对 actual 不 realpath、不删除 /private，withheld 断言保留。当前未确认其他需要阻断的新增源码问题，不为凑数添加风格问题。
+
+初评结论：**修改后重新审查**。macOS 原生别名、真实不匹配 Node、固定 Fork/干净宿主、新包安装、UI/full/npm/后代是既有待验条件，不伪装为已确认本轮代码缺陷，也不靠 Windows/协议测试关闭。既有 TC-11/12/13 已安排，无需重写测试计划。修复后结果见 [fix_recheck.md](fix_recheck.md) 当前小节；初评证据保留。
+
+---
+
+## 以下为历史首版代码评审
+
 ## 授权、来源与结论
 
 - 用户明确授权进入第 7 步代码评审与修复，指定 `my-review-code`。实际读取项目安装入口 `.agents/skills/my-review-code/SKILL.md` 及同作用域 stage-contracts、FEATURE_PROFILES 和个人记忆接入约定；recall(code-review) 返回空、bound=false，不初始化或新增记忆。

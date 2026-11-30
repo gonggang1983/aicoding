@@ -1,10 +1,70 @@
 # 999 dsh-project-check：设计评审
 
 > Profile：standard；按 my-review-design 风险裁剪（无指定独立评审模板）。
-> 有效需求与 AC：[PRD](../02-prd/PRD.md)，本轮按用户明确授权移除首版报告文件导出。
+> 有效需求与 AC：[PRD](../02-prd/PRD.md)，整改轮已确认 AC-01～16；无文件导出继续沿用既定范围。
 > 评审基线：[TECH_DESIGN](../03-design/TECH_DESIGN.md)、[CODE_DESIGN](../03-design/CODE_DESIGN.md)，DSH 0.2.2-rc.3 / `39163dd30f703a79079e2d2446545cff3c453738`。
-> 授权：第 4 步设计评审与修复；用户随后选择 A，已补充能力设计并完成第二轮自复评。后续已明确授权并执行隔离探针及严格共享补测；不含第 5 步、生产实现、依赖安装或实际验收。
-> 最新结论：[首版范围收缩复评](scope_recheck.md)。§1.1、§2 和 §3 的前轮分析保留历史，不再要求首版完成导出能力。
+> 最新授权（2026-11-26）：先评审满足既定Windows/full的宿主方案，不降低标准、不启动CLI/服务或模型；另明确允许禁用全部生命周期脚本的自清理临时离线新包测试。此前第4步及更早授权/结果保留为历史。
+> 当前整改轮评审见下节；原第五轮结论及其之前的正文保留为历史，不自动覆盖 AC-14～16。最新修复/复评结果另见 [fix_recheck](fix_recheck.md)。
+
+## 当前：Windows/full宿主定向复评（2026-11-26）
+
+**需要修改部署能力方案，具体可用后端仍待验证。** [专门评审](windows_full_recheck.md)记录WF-01/02两项P1、已装源码/lib/接口依据、候选比较及有界验证交接。当前Windows默认windows-acl恒报partial；Job或重装不能使其full，runnerCommand自称full不构成证明。容器/VM需外围执行世界/路径/工具链/管理范围设计，不能只包一层argv；整套DSH移入Windows VM仍不自动修复内置partial。
+
+优先调查可审核的同世界Windows/full provider，再作有界可行性设计；当前未选定或安装新后端，不改核心/PRD/技术方案/测试计划/生产代码。批准npm、真实UI/后代、Fork来源和macOS条件仍各自保留。离线新包35文件安装/Loader已独立1/1通过，不能替代这些条件。整体blocked、Phase=draft；本结论不推翻DR-01/02修复事实，也不把前轮“设计有条件通过”升级为当前部署可用。
+
+## 前轮整改设计结论（历史，DR-01/02范围）
+
+**有条件通过（仅设计层）。** 初评 2 项 P1（DR-01/02）已定点修订 TECH_DESIGN §7.2/7.3、R-T01/02 与 CODE_DESIGN F/G，同一助手自复评确认规则与任务一致；无新增未关闭 P0 或必须继续修订的设计问题。修复证据、未执行项和条件详见 [fix_recheck](fix_recheck.md)。
+
+允许的下一步仅为用户确认后同步第 5 步测试计划：纳入可信 CLI 别名/metadata 链接负例、完整 argv 规范路径、macOS 工具链前置及原 TC-01～10。Fork/来源、真实 UI/审批、full provider、Windows npm/后代、macOS 实测仍待实施/验收证据，责任与条件见下表及复核记录。条件不足不允许对应 AC 签署，但不阻塞测试规划。历史整体验收 blocked 不变，不把设计通过当产品通过。
+
+## 评语整改轮：第 4 步初评（修复前记录）
+
+授权原话：“确认技术设计，进入 Feature 999 的设计评审与修复。”按本作用域 my-review-design 与共享阶段契约完成只读审查；后续在同一授权内由主编排者切换设计修复职责，再自复评。非独立第三方审计，不含产品编码、安装、Fork 创建/推送或第 5 步。
+
+**初评结论：需要修改（无新增 P0，2 项 P1 设计一致性问题）。** 主体方向满足 MVP：复用四工具和既有宿主服务，精确环境契约不放宽、路径修复限测试、来源证明与真实运行证据分开。新增文件服务当前 AC，无需新框架。两处问题可在设计层定点修复，不涉及 PRD 取舍。
+
+### 本轮依据与边界
+
+- Profile=standard，采用风险裁剪报告；路径来自 FEATURE_LAYOUT.json；设计沿用项目标准模板，未额外要求可选章节。
+- PRD AC-14～16/§9.2、TECH_DESIGN §7、CODE_DESIGN F～H，以及实际 `src/host-runtime.ts`、`src/config.ts`、`tests/runtime-plugin.test.mjs`、package.json、现有手册与历史验收记录。行号为修复前工作区位置，HEAD 本身不表示未提交文档内容。
+- 本轮未联网重核宿主 SHA、未执行 Node/npm/真实 provider 或 macOS 测试。宿主源码/制品对应和 full 能力仍为待验证条件，不以文档补齐关闭。
+
+### DR-01 / P1：预检与生产对可信 npm 路径的解析次序不一致
+
+**已证实的设计/代码差异**：CODE_DESIGN F 预检规则把“链接”直接列为失败；TECH_DESIGN §7.2（初评行 213）仅说先校验普通文件，没有定义解析次序。实际 `RuntimeHost.snapshot` 先 `ctx.fs.resolve(config.npmCliPath)`、取 processPath，再对规范 CLI 和其包元数据 lstat/read/hash（host-runtime.ts 的 cli/readTrusted 段）。
+
+**触发条件与影响**：部署者传入指向 npm-cli.js 的可信绝对链接时，生产可以解析到普通文件，预检却直接拒绝；若按输入别名的 dirname 定位 package.json，还可能读取错误包元数据。AC-15 要求一致，而不是预检另造一个更严格、无文档依据的版本安装门槛。此处仅判断规则矛盾，未实测具体平台链接。
+
+**必须修正**：部署预检先 realpath 显式绝对 CLI 输入，再从规范 CLI 的父目录定位 npm package.json；对规范 CLI 和 package.json 做普通文件、大小/稳定读取校验。拒绝悬空链接、目录和非法元数据，错误用固定码；生产宿主读取/拒绝规则完全不变。测试需区分可信 CLI 别名与项目配置链接逃逸，不把前者支持扩展为后者放行。部署预检仍不证明分发来源、TOCTOU 安全或沙箱可用。
+
+### DR-02 / P1：项目路径 realpath 修复遗漏同用例 argv 断言与 npm 路径前置
+
+**证据**：TECH_DESIGN §7.3、CODE_DESIGN G 仅展示 root→canonicalRoot。实际 `tests/runtime-plugin.test.mjs` 的同一断言行还比较 argv 中的 `process.execPath`、原始 npmCliPath；npm 路径固定拼为 `dirname(process.execPath)/node_modules/npm/bin/npm-cli.js`。生产返回的 Node/CLI 路径来自 fs.resolve/processPath，不承诺保留输入拼写。
+
+**触发条件与影响**：当 CLI 或 Node 输入经过链接/别名，项目路径断言修好后 argv 仍可能误失败；POSIX npm 安装布局与 Windows 相邻布局不同，还可能在到达路径断言前失败。未证明所有 macOS 安装必失败，但现有方案不足以给出完整、可执行的 AC-16 回归路径。不能靠删除 argv 断言或把整条 runtime 用例静默跳过解决。
+
+**必须修正**：保持严格 argv 断言，将 Node/CLI 期望值也由真实已有文件 realpath 得到；本地同世界 provider 的前提写清。测试允许部署者显式提供测试专用绝对 npm CLI 路径，Windows 可保留既有默认布局；macOS 不猜测 PATH/全局安装位置。未提供合法路径、版本不匹配或服务不可用明确是前置受阻而非别名通过；提供但路径/内容非法应失败，不能归类为环境成功。保留独立元数据别名测试和完整 runtime 回归的证据区别，不改生产 containment。
+
+### 必须保留与不重复建设
+
+- AC-14 的固定 Fork、来源清单和真实入口必要；未知 Fork/构建命令不编造，实施阶段先核对固定源码和实际模块解析图。无需为了设计评审现在创建 Fork、联网安装或构建宿主。
+- Node/npm 精确门槛与 package/lock/纯常量一致性测试合理；不增加动态版本协商或自动切换器。config.ts 完整 npm@版本/integrity 语法需保留。
+- 取消 readiness、AbortError 传播、同会话部分报告及卸载顺序成立；真实 UI/full provider/子孙进程证据未核验，保留执行门槛。
+- G-03 继续范围外，不重新引入原生后端或导出工具。旧评审“未实现”描述只属于当时历史，不否定现有代码/局部测试。
+
+### 验证交接与条件负责人
+
+| 范围 | 设计/任务 | 必须保留的后续验证 | 负责人/进入条件 |
+|---|---|---|---|
+| AC-14 | §7.1、R-T03/04 | 固定 Fork 的真实启动入口、依赖图、干净安装/卸载、来源摘要；不能用临时 peer junction | 用户提供 Fork/权限、部署者落实安装/联网及交互授权 |
+| AC-15 | §7.2/F、R-T01 | 精确版本一致；预检可信 CLI 别名/普通路径/负例；预览/执行不匹配零任务启动；匹配正例仍须真实批准 | 实施者/测试者在后续获批阶段；变更后的制品重验 |
+| AC-16/11 | §7.3/G、R-T02 | canonical root 与完整 argv 断言；macOS 真别名、Windows 原边界、宿主拒绝与链接逃逸 | 验证者提供 macOS 与合法工具链；缺平台/链接条件记受阻 |
+| AC-01～13、M2/M3 | §7.4、R-T05～07 | 保留原 TC-01～10；真实 npm/审批/取消/双报告/后代/renderer；M2 不整体签署 TC | 用户参与真实审批，部署者提供满足 full 的目标宿主；无降级绕过 |
+
+本轮只回传测试计划更新要求，不改现有 TEST_PLAN；后续须将上述正负例纳入 AC-14～16 对应子项。初评落盘后再修设计；当前初评不作无条件通过，修复结果见同目录 fix_recheck。
+
+## 以下为第五轮及更早的历史评审
 
 ## 1. 总体结论
 

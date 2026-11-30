@@ -1,10 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, writeFile, readFile, readdir, symlink, unlink, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertPackageManifest } from '../helpers/package-manifest.mjs';
+import { executionVersions } from '../../dist/toolchain.js';
 import { boot, loadOverlayPatches } from '@deepseek-ai/dsh-app-boot';
 import LocalFileSystem from '@deepseek-ai/dsh-fs-local';
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt';
@@ -36,19 +39,25 @@ test('offline tarball: real DSH patch boot, discovery/never rejection/report and
   });
   await mkdir(staging); await mkdir(project);
   const npm = process.env.npm_execpath ?? join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');
-  const invoke = (args, cwd) => execFileSync(process.execPath, [npm, ...args], {
+  const invoke = (args, cwd) => execFileSync(process.execPath, [npm, '--offline', '--ignore-scripts', '--cache', join(root, 'npm-cache'), ...args], {
     cwd, encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, npm_config_update_notifier: 'false' },
+    env: { ...process.env, npm_config_update_notifier: 'false', npm_config_offline: 'true',
+      npm_config_ignore_scripts: 'true', npm_config_cache: join(root, 'npm-cache') },
   });
   const [packed] = JSON.parse(invoke(['pack', '--json', '--ignore-scripts', '--pack-destination', root], source));
-  assert.equal(packed.entryCount, 33);
-  assert.ok(packed.files.some(file => file.path === 'cordis.patch.example.yml'));
-  assert.ok(packed.files.every(file => file.path.startsWith('dist/') || ['README.md', 'package.json', 'cordis.patch.example.yml'].includes(file.path)));
+  assertPackageManifest(packed);
+  const tarballSha256 = createHash('sha256').update(await readFile(join(root, packed.filename))).digest('hex');
+  t.diagnostic(`Artifact SHA-256: ${tarballSha256}; offline=true; ignore-scripts=true; cache inside owned temporary root.`);
   await writeFile(join(staging, 'package.json'), '{"private":true,"type":"module"}');
   invoke(['install', join(root, packed.filename), '--offline', '--ignore-scripts', '--legacy-peer-deps', '--no-audit', '--no-fund', '--package-lock=false'], staging);
   await symlink(join(source, 'node_modules/@deepseek-ai'), peers, process.platform === 'win32' ? 'junction' : 'dir'); linked = true;
   const installed = join(staging, 'node_modules/dsh-project-check');
-  assert.equal(JSON.parse(await readFile(join(installed, 'package.json'), 'utf8')).version, '0.1.0');
+  const installedPackage = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
+  assert.equal(installedPackage.version, '0.1.0');
+  assert.deepEqual(installedPackage.engines, executionVersions);
+  for (const file of ['dist/toolchain.js', 'dist/toolchain.d.ts']) {
+    assert.deepEqual(await readFile(join(installed, file)), await readFile(join(source, file)));
+  }
   await assert.rejects(readFile(join(installed, 'src/index.ts')), { code: 'ENOENT' });
   await writeFile(join(project, 'package.json'), JSON.stringify({ name: 'packaged-synthetic', scripts: { test: 'node must-not-run.js' } }));
   await writeFile(join(project, '.dsh-project-check.json'), JSON.stringify({ version: 1, tasks: [{ id: 'test', name: 'Test', script: 'test', args: [] }] }));

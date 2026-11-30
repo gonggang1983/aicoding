@@ -2,7 +2,39 @@
 
 [代码评审](code_review.md) · [修复复评](fix_recheck.md) · [BRIEF](../BRIEF.md)
 
-## 授权与范围
+## 当前：35文件新包授权续验（2026-11-26）
+
+用户明确允许“在自清理临时目录内执行离线新包安装测试，禁用全部生命周期脚本；同时先评审满足既定 Windows/full 要求的宿主方案，不降低验收标准、不自动启动宿主或连接模型”，随后要求继续。本次关闭的是**当前35文件包的独立局部安装/Loader验证缺口**，不是沿用历史33文件结果。
+
+### 小范围测试调整与自复评
+
+主编排者顺序执行本作用域实施/代码复评与验证；同助手自评，无独立子Agent，code-review recall为空。保留CR-PKG01已修复的完整白名单和安装后engines/toolchain断言，只对 `tests/packaging/package.test.mjs` 做授权所需的窄调整：
+
+- pack/install统一在显式CLI层强制 `--offline --ignore-scripts --cache <本轮自有临时根/npm-cache>`，不只依赖可能被大小写环境键影响的npm配置；保留原命令的安装禁用hooks/peer自动安装/audit等限制。
+- 记录实际tarball SHA-256；文件仍随夹具删除，不保留发布制品。
+- 复核清理顺序：释放嵌入ctx，unlink本轮peer junction，再移除精确自有根；不递归删除外部peers或未知旧目录。生产src/package/lock/策略不变。
+
+无新增已确认装包测试阻断问题，**仅此测试增量有条件可合并**。不把已有host peers共享升级成干净宿主来源证据；主套件另有一次间歇失败，见下方，不据此签署完整交付。
+
+### 实际执行与结果
+
+为禁用所有隐式生命周期脚本，本轮不调用 `npm run test:package`，而以当前Node显式执行 `node node_modules/typescript/bin/tsc -p tsconfig.json`，随后 `node --test --test-reporter=tap tests/packaging/package.test.mjs`。子npm同样强制offline/ignore-scripts，缓存与安装树均在测试mkdtemp自有根中。详细时间、退出码、TAP和指纹见[机器可读证据](../08-acceptance/evidence/authorized-package-windows-review.json)。
+
+**strict build退出0；当前35文件装包套件1项/1通过/0失败/0跳过。** 实际安装后确认：精确engines、toolchain.js/.d.ts字节与构建输出一致，src不入包；真实patch/Loader载入的是临时安装包dist；发现/冻结预览、真实never审批拒绝、零任务启动、同会话报告相同；项目仅保留原两份合成配置文件；Loader卸载后四工具消失，warnings=0。先后执行的独立安装运行不累加成新的用例数量；以最终记录的包身份为准。
+
+测试始终复用已装宿主依赖（临时peer junction），并未从零安装DSH或建立固定Fork→宿主运行制品链。只启动测试内嵌入式app-boot/Loader，未启动DSH CLI、Web服务、交互UI或模型连接。拒绝路径在启动前结束，未运行项目npm脚本/pre/post，也没有证明full执行能力。
+
+本轮受观察新增 `dsh-*` 临时目录为0、包根tgz为0；cache位于自有根且随根清理。不宣称整个OS没有任何持久副作用，不删未知旧目录。
+
+### 附带主套件复核：失败不隐藏
+
+- 首次默认并发全量：**170/166通过/1失败/3跳过，退出1**。原 `tests/runner.test.mjs:26–31` 有限direct-Node正例预期passed，实际failed，约5501ms。不是装包测试失败，也不是后代EPERM跳过。
+- 无源码/测试超时/生产门槛改动，定点原runner **11/11通过**；只做一次相同默认并发全量复跑，**170/167通过/0失败/3跳过，退出0**。
+- 约5秒预算/启动负载为可能解释，**根因未确证，保留间歇性回归风险待定位**。不因复跑绿而关闭，不改skip、不重试到成功、不把改为串行后的结果冒充默认结果；本轮未扩大测试超时。
+
+Windows/full宿主的定向评审结论为“需要修改部署能力方案”，详见[能力评审](../04-design-review/windows_full_recheck.md)。完整TC/AC不签署，Phase=draft、ROADMAP不前移。以下保留原33文件历史事实。
+
+## 历史33文件轮：授权与范围
 
 用户明确授权：“继续补齐 Feature 999 的独立装包验证，允许在自动清理的临时目录离线局部安装，禁用生命周期脚本，不进入第 8 步。”
 

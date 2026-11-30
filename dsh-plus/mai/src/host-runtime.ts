@@ -11,6 +11,7 @@ import { packageScripts, parseConfig, toolchainBlockers } from './config.js';
 import { CheckError, digest } from './plan.js';
 import { GitParser, unavailableGit } from './git.js';
 import { limits } from './limits.js';
+import { nodeMatches, npmMatches } from './toolchain.js';
 import type { ProjectSnapshot, GitSummary } from './types.js';
 import type { Launch } from './runner.js';
 import type { SubprocessHandle } from '@deepseek-ai/dsh-subprocess';
@@ -37,7 +38,7 @@ export class RuntimeHost {
     const node = await this.ctx.fs.resolve(configuredNode, { signal });
     const ownNode = mappedNode ? await this.ctx.fs.resolve(mappedNode, { signal }) : undefined;
     // Only the running, fixed Node binary has a known version without executing a preview probe.
-    if (!ownNode || node.targetKey !== ownNode.targetKey || process.version !== 'v24.18.0') throw new CheckError('NODE_VERSION_OR_WORLD_MISMATCH');
+    if (!ownNode || node.targetKey !== ownNode.targetKey || !nodeMatches(process.version)) throw new CheckError('NODE_VERSION_OR_WORLD_MISMATCH');
     const nodeInfo = await this.ctx.fs.stat(node, signal);
     if (nodeInfo?.type !== 'file') throw new CheckError('NODE_NOT_FILE');
     const cli = await this.ctx.fs.resolve(this.config.npmCliPath, { signal });
@@ -58,7 +59,7 @@ export class RuntimeHost {
     let npm: unknown;
     try { npm = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(npmBytes)); }
     catch { throw new CheckError('INVALID_NPM_METADATA'); }
-    if (!npm || typeof npm !== 'object' || (npm as Record<string, unknown>).name !== 'npm' || (npm as Record<string, unknown>).version !== '11.16.0') throw new CheckError('NPM_VERSION_MISMATCH');
+    if (!npmMatches(npm)) throw new CheckError('NPM_VERSION_MISMATCH');
     const policy = this.ctx.sandboxPolicy.resolve(exec.agent ? { session: exec.agent.session } : {});
     const pathName = this.ctx.fs.processPath(target);
     const nodeExecutable = this.ctx.fs.processPath(node);

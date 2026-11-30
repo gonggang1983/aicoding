@@ -1,49 +1,51 @@
 # dsh-project-check 技术方案
 
-> Feature：999 | Profile：standard | 状态：第 4 步首版收缩稿；仅会话双报告，无报告文件导出；G-03 因范围移除不再阻断首版
-> 需求来源：[PRD](../02-prd/PRD.md)，FR-01～10、BR-01～12、NFR-01～07、AC-01～13。
+> Feature：999 | Profile：standard | 状态：评语整改轮第 4 步修订稿；复评结论见评审记录，非实现或验收通过
+> 需求来源：用户本轮已确认的 [PRD](../02-prd/PRD.md)，FR-01～12、BR-01～12、NFR-01～09、AC-01～16；AC 仅在 PRD 维护。
 > 模板：`mai-specs/_templates/TECH_DESIGN.tmpl.md`，按无页面、无数据库插件裁剪。
-> 本地基线：main@ebdaabbc1e915b47a7a46294bdef6c8b3ecfda15；.gitignore 已有修改、dsh-plus/ 未跟踪，不改忽略规则。
+> 本轮只读观察 HEAD：a17f72372f9ccda1047b3b9ba21b942a0a56dc37；PRD/BRIEF 有未提交更新，HEAD 不独自代表工作区内容。实际插件根为 `dsh-plus/mai/`，本轮只修改设计及索引，不改源码、依赖或宿主策略。
 
 [返回 BRIEF](../BRIEF.md) · [供评审的代码设计](CODE_DESIGN.md) · [设计评审与修复复核](../04-design-review/design_review.md) · [历史导出研究（非首版依赖）](G03_EXPORT_CAPABILITY.md)
 
 ## 需求依据与验收
 
-用户授权“执行下一步，做技术设计”，据此以现有 PRD（包括 npm 首发、Windows x64 和建议阈值）作为设计工作基线，不表示设计已批准或允许编码。PRD 保留历史待确认标记，需求与 AC 仍只在那里维护；逐阶段人工确认不变。用户现已明确确认：首版只返回 Markdown/JSON，不提供报告文件导出；据此收缩 PRD/设计并留在第 4 步复评。前轮导出研究与探针保留为历史，不再是实施前置；这不是证明导出技术问题已解决。未授权第 5 步或生产实现。
+授权依据：用户“确认 PRD，继续更新技术设计”。PRD 上一轮的“待确认”是当时阶段状态，本轮确认记录于本文及 BRIEF；不在设计阶段改写需求。保留 npm 首发、Windows x64 必验、既有阈值及首版无报告导出。本轮补齐 AC-14～16 的文件级设计与验证依赖，不重开已移除的 G-03 导出研究。
 
-必须形成：发现不执行→冻结计划→宿主一次性审批→串行执行→真实状态及双报告。当前没有插件源码或已运行宿主；下述源码路径均为拟新增。前轮仅只读核查；后续隔离探针已按授权编写/运行（非生产代码），不安装、不检出、不启动宿主。memory recall(scene=design) 为空。
+已有实现覆盖四工具、冻结/单次审批、串行运行、安全报告及生命周期清理；局部实测见既有实施/验收记录，不重新计算通过数。本轮读到 `host-runtime.ts` 的精确版本检查、`host.ts` 的宿主读取边界，以及两份集成测试直接将规范路径与原始临时路径比较的断言。Fork、从零交互启动、真实批准 npm、后代管理和 renderer 证据仍待补。本文 §1～4 为保留并校正的核心契约，§5～6 保留历史任务沿革，§7 为本轮有效整改实施顺序；历史设计评审通过不覆盖本次新增方案。
 
 ## 1. 方案概述
 
 ### 1.1 最小方案与模块
 
-单个 TypeScript ESM 插件包，拟位于 `dsh-plus/plugins/dsh-project-check/`，与 mai 过程文档分离。复用 Cordis apply、工具注册、effect 生命周期及宿主 approval/fs/subprocess/sandboxPolicy/sandbox 服务。业务模块禁止直接 node:child_process、直接磁盘 I/O 或 shell 字符串兜底；node:crypto 仅用于 UUID/摘要。不新增报告专用 Service、原生文件后端、导出能力探测或为未来导出预留契约；仅使用现有宿主服务完成核心闭环。
+单个 TypeScript ESM 插件包，实际位于 `dsh-plus/mai/`，过程文档位于其 `mai-specs/999-dsh-project-check/` 下。不迁移已有代码，不另建插件副本。复用 Cordis apply、工具注册、effect 生命周期及宿主 approval/fs/subprocess/sandboxPolicy/sandbox 服务。业务模块禁止直接 node:child_process、直接磁盘 I/O 或 shell 字符串兜底；node:crypto 仅用于 UUID/摘要。不新增报告专用 Service、原生文件后端、导出能力探测或为未来导出预留契约；仅使用现有宿主服务完成核心闭环。
 
 四个工具：发现、预览、执行、取报告；不注册导出工具。不新增 UI、用户命令、数据库、后台队列、通用框架、远程适配或重试系统。前台调用遵守 exec.signal；最大 20×1800 秒能否被宿主承载须验证，不承诺无限等待。
 
-依赖方向为 tools→coordinator→各业务模块，宿主 I/O 集中 host.ts，纯规则不导入 Cordis；不拆多个发布包。
+依赖方向为 tools→coordinator→各业务模块，宿主 I/O 集中 host.ts/host-runtime.ts，纯规则不导入 Cordis；不拆多个发布包。下表为已有布局和保留职责，不代表每个历史候选文件实际存在；本轮拟新增文件单列于 §7。
 
-| 拟新增文件（相对插件包） | 职责 |
+| 核心文件/目录（相对插件包） | 职责 |
 |---|---|
-| src/index.ts、tools.ts、host.ts | apply、schema、工具注册、会话/审批/fs/进程适配 |
+| src/index.ts、tools.ts、schemas.ts、host.ts、host-runtime.ts | apply、schema、工具注册、会话/审批/fs/进程适配 |
 | src/types.ts、limits.ts | 类型、报告 schema、PRD 限额 |
 | src/project.ts、config.ts | 路径、元数据、手工配置、工具链 |
 | src/plan.ts、coordinator.ts | 冻结、归属、消费、项目锁、串行调度 |
 | src/git.ts、runner.ts | Git 状态、argv 执行、取消、真实终态 |
 | src/redact.ts、report.ts | 脱敏、真实结论、会话内双格式报告 |
-| tests/、fixtures/ | 单测、临时样例、Windows/宿主集成驱动 |
-| package.json、tsconfig.json、README.md、cordis.patch.yml | 构建、独立打包与安装说明 |
+| tests/ | 已有单测、临时样例和 Windows/宿主集成驱动；新夹具按需增补，不预建空目录 |
+| package.json、tsconfig.json、README.md、cordis.patch.example.yml | 已有构建、独立打包与部署模板 |
 
 ### 1.2 关键决策与 Review
 
 | 决策 | 推荐、成本与评审重点 |
 |---|---|
-| D-01 固定宿主源码 | 0.2.2-rc.3 + 精确 SHA，不追随 master；发布包可用性待验证 |
+| D-01 固定宿主源码 | 0.2.2-rc.3 + 历史设计 SHA；包已锁定，但包版本不证明源码对应。新增自有 Fork 与来源记录，优先由固定源码构建，不追随 master，详见 §7.1 |
 | D-02 argv 执行 | node.exe + npm-cli.js，不调用 npm.cmd/拼 shell；部署配置可信 CLI 绝对路径；npm 内部 shell 仍须 AC-11 实测 |
 | D-03 显式审批 | execute 内对冻结计划请求 ctx.approval，只放行 allowed-once；不关闭外围策略，可能出现双重询问 |
 | D-04 无原始 spill | pipe 有界采集后脱敏，不继承控制台；牺牲完整日志恢复，避免原始 spill 泄密 |
 | D-05 内存缓存 | 每会话最近 5 份报告/10 分钟，最多 10 个预览/10 分钟；取消后可取证，淘汰和重启明确 unavailable |
 | D-06 首版报告仅返回 | 用户已批准移除文件导出；不实现导出工具/暂存/发布/清理/原生制品，不保留 unavailable 占位工具。宿主自身会话存储及获准脚本副作用照常披露 |
+| D-07 精确环境契约 | 本轮收窄 engines 而非放宽生产版本门槛；复用运行期检查，新增只读部署预检及一致性回归，不引入自动版本安装器 |
+| D-08 路径修复限测试 | 对已有夹具的期望路径 realpath，保持返回值规范路径断言；不对任意实际返回路径再次 realpath 掩盖非规范输出，不改生产 contains/lstat 规则 |
 
 维护成本集中于 host API、报告 schema、脱敏规则与 Windows 测试。升级宿主重跑审批/沙箱/取消/安装；脱敏修改重跑泄漏扫描。减法检查去掉跨进程锁、持久历史、实时 UI、DAG；跨实例并发不在 NFR-07 保证内。
 
@@ -110,21 +112,21 @@ RunReport v1 覆盖 PRD §8.3，额外记录 approval.outcome、policy.mode/enfo
 | G-04 宿主审批与取消 | 审批 reason 是否完整显示、长调用/abort 是否丢弃返回结果尚未实测 | 真 UI 批准/拒绝/不可用；取消后 report 取证；缺模型配置则记录受阻 |
 | G-05 输出与资源 | 截断或跨 chunk 可能泄密，Git/输出可无界增长 | 大流/半记录/跨 chunk 秘密扫描，原始日志不得 spill；失败时隐藏，不降规则 |
 
-G-01/02/04/05 保留为后续最小验证义务，不标通过。实施获批后的首个切片只做独立加载、发现、真实批准/拒绝执行及报告返回；兼容/权限/取消关键能力不足则停止扩展并回报，不安装或绕过限制解决。G-03 已按范围变更移出首版，不再研究原生导出。当前仅在第 4 步收缩设计与自复评；第 5 步仍须用户另行授权，未创建测试计划、不开始产品编码。
+G-01/02/04/05 仍须相应真实证据；历史局部测试不整体关闭这些门槛。G-03 保持移出范围。本轮新增 G-06（Fork/干净启动/源码制品对应，AC-14）、G-07（环境契约一致性，AC-15）、G-08（macOS 规范路径回归，AC-16）。设计与无副作用规则修复可不依赖真实 UI；批准执行必须满足来源、交互、审批参与和既定 full 要求。条件不足只暂停相关验证，不修改预期。本轮停在第 3 步设计，不执行后续评审/实施。
 
 ## 4. 兼容性与证据
 
 ### 4.1 固定基线
 
 - 官方仓库：https://github.com/deepseek-ai/deepseek-harness
-- 本轮 API 查询 master 得到 SHA：`39163dd30f703a79079e2d2446545cff3c453738`。
+- 历史设计阶段 API 查询 master 得到 SHA（本轮未联网重查）：`39163dd30f703a79079e2d2446545cff3c453738`。
 - 该 SHA 根 package.json：0.2.2-rc.3，Node >=24.9.0；tools 包同版，Cordis 4.1.0。
-- 本机实际命令：Node v24.18.0、npm 11.16.0。尚无 DSH 运行证据。
-- 拟精确 peer：@deepseek-ai/cordis=4.1.0，@deepseek-ai/dsh-tools、dsh-user-approval、dsh-fs、dsh-subprocess、dsh-sandbox、dsh-sandbox-policy 采用同 SHA 对应精确版本；未逐个读取 package.json 的版本标记为待核对，不假装已锁定。仅 type 导入使用直接类型包，不捆绑另一份宿主服务；编译器用 strict TypeScript，精确开发依赖及 lockfile 在实施前装配切片核实。
+- 历史实测环境为 Node v24.18.0/npm 11.16.0；本轮只核查设计/代码，不将历史环境当作本次运行结果。真实 Loader/never-policy 服务有局部证据，无完整交互批准闭环。
+- 当前 package.json 已固定 Cordis 4.1.0、DSH peers/dev 包 0.2.2-rc.3、TypeScript 6.0.3 和 package-lock.json；依赖完整性不等于与设计 SHA 对应，当前 engines.node 仍为 >=24.9.0，须按 §7.2 修正。
 
 | 组合 | 当前结论 |
 |---|---|
-| Windows x64 + 上述 SHA/Node/npm | 首验目标，源码/文档支持方向，运行兼容未验证 |
+| Windows x64 + 固定 DSH 包/Node/npm | 核心开发测试、真实发现/拒绝/装卸有历史局部证据；完整真实批准、npm/后代与源码对应仍待验 |
 | 其他 DSH 版本、macOS/Linux | 未验证，不声称支持 |
 | pnpm/yarn 项目执行、远端 provider | 不支持；发现可提示 |
 | 报告 JSON v1 | 新协议，无旧报告迁移；未知版本拒绝解析 |
@@ -150,7 +152,7 @@ G-01/02/04/05 保留为后续最小验证义务，不标通过。实施获批后
 
 一次 GitHub recursive tree 请求超时，早期猜测的 core/fs、core/subprocess 路径返回 404；随后用子系统文档定位并读到正确源码，不把失败请求当核实证据。所有证据仅证明接口/源码事实，不证明本插件运行、安全或验收通过。
 
-## 5. 依赖有序实施任务（计划，未执行）
+## 5. 初版依赖有序实施任务（历史计划，完成情况见实施记录）
 
 | 任务 | 拟新增/修改文件 | 依赖 | 交付与验收映射 |
 |---|---|---|---|
@@ -165,7 +167,7 @@ G-01/02/04/05 保留为后续最小验证义务，不标通过。实施获批后
 
 第 6 步仅执行经批准任务；第 7 步另作代码评审修复，第 8 步在真实 Windows DSH 逐条验收并归档版本/命令/报告/拒绝无副作用证据。mock 或 import 成功不能替代宿主闭环。当前只完成设计材料，Phase 仍为 draft，ROADMAP 不前移。
 
-## 6. 编码优先接续（当前有效任务顺序补充）
+## 6. 编码优先接续（历史顺序补充，本轮接续见 §7）
 
 来源：用户在第 6 步明确要求“继续，先把编码完成”。主编排者据此使用本作用域 my-create-design 做依赖顺序同步，再由 my-implement-code 实施。本节仅调整编码/验证的先后，不修改 PRD、审批语义、安全边界、通过标准或 Phase；上文第 4 步未授权状态保留为历史。实际代码根按既有第 6 步明确授权为 dsh-plus/mai/。
 
@@ -176,5 +178,87 @@ G-01/02/04/05 保留为后续最小验证义务，不标通过。实施获批后
 - Node 身份先限定已映射的当前固定 Node 二进制；其他二进制/远程世界未获版本证据则拒绝。npm 采用可信部署绝对路径，核对固定包版本、完整 CLI/package 摘要和文件版本；不从项目 PATH/node_modules 自动寻找或安装。
 - 核心代表逻辑仍为：consumeMatching → tryAcquire → realApproval(allowed-once only) → 每项重新 snapshot/policy → runTask → finally safeReportCache；拒绝也消费，取消仍传播，unknown 停止后续。Git 只读元数据固定命令经同策略执行，不归项目脚本审批，不读正文或变更索引；不可用只产生 Git 证据缺口。
 
-本次依赖重排无需变更任何业务用例预期；沿用 TEST_PLAN TC-01～10。真实 UI、Windows npm/后代、装包运行与最大调用时长仍待验；本节同步不是设计评审或执行验收通过。
+历史依赖重排未变更业务预期。TC-01～10 继续保留；独立局部装包已有后续历史证据，但不是从零宿主启动或交互批准证明。本轮新增 AC-14～16 须更新测试计划，不直接沿用旧计划宣称覆盖。
+
+## 7. 评语整改轮增量设计（当前待评审方案）
+
+### 7.1 自有 Fork、入口与可复现宿主（AC-14）
+
+**布局与来源**：插件继续由本仓库维护，不复制到另一目录。自有 DSH Fork 单独托管，上游基线沿用 §4.1 SHA；Fork 账号/URL 由用户提供或在明确授权后创建。验证时在本仓库之外的隔离目录获取固定 commit，避免把宿主源码、node_modules、个人配置或模型凭据提交到作业仓库。不新增 submodule、vendor 源码或自动 clone 安装器。
+
+拟新增仓库根 `README.md`，链接 Fork、`dsh-plus/mai/`、SDD、安装手册与验收记录；安装入口顶部明确精确 Node/npm 和 blocked 状态。插件 README 与现有手册同步引用同一宿主复现说明，不维护两套互相漂移的完整启动教程。
+
+拟新增 `docs/host-reproduction.md`（以下未特别说明的路径相对插件根），作为命令步骤唯一详细维护点；另新增 `docs/host-baseline.json`，只记录公开来源与交付身份：上游 URL/commit、自有 Fork URL/commit、插件 commit 及工作区差异说明、构建使用的包管理器/版本、宿主锁文件 SHA-256、制品相对路径及 SHA-256。实施前未知值保持未完成，不编造 SHA 或把占位基线用于验收。安装后的实际宿主模块解析路径与版本，作为验收环境证据另记，不填个人路径/秘密进公开清单。
+
+**制品策略**：优先从固定 Fork 源码按其实际包管理器/锁构建并启动，加载已构建的独立插件包，验证它解析到同一个宿主 Cordis/服务依赖图。不能通过另装同版本 registry CLI 冒充运行 Fork 构建。若工具链必须使用已发布制品，应提供可信的源码到制品对应链；无法建立则保留 B-03。哈希只证明字节身份，不证明来源可信或可重现构建。
+
+**从零复现步骤契约**（后续实施核对实际脚本后填入精确命令，不猜测 Fork 的 build/start 命令）：
+
+1. 在干净目录获取固定 Fork 与插件源码，核对 commit、差异与锁；不复用现有 node_modules、临时 peers junction 或个人 profile。
+2. 检查 Node/npm；宿主若用 pnpm 构建，另按 Fork 的 packageManager 固定其版本，单列授权及要求，不代表插件支持执行 pnpm 项目。
+3. 使用宿主真实锁定安装命令；先审阅 lifecycle/可选原生依赖。禁用安装 hooks 可能使交互能力不可用，不把 import/help 成功当 UI 可用，不自动 rebuild 或联网补包。
+4. 分别构建宿主和插件、打包插件，记录本次 tarball 摘要；每步检查退出码，失败即停，不加载旧 dist。插件安装到隔离宿主依赖图，核对精确 peers 和模块解析；不以 legacy-peer-deps 成功代替兼容核验。
+5. 用独立 DSH_HOME/profile 和授权的凭据配置方式装配必要服务，overlay 使用可信绝对 readRoot/node/npm 路径、`requireFullEnforcement: true`。不读个人 profile 或输出完整配置，不索取用户密钥。
+6. 用固定 Fork 的真实交互入口启动，核查会话/turn、审批 UI 和四工具。后台启动必须记录确切 PID 及对应停止命令，不笼统杀所有 node。
+7. 按 §7.4 验证、取消、取报告、卸载和停止，审查项目/依赖变化。只清理本轮已登记夹具，不删未知临时目录。
+
+Fork 服务依赖/打包布局或 UI 不足时记录具体阻塞，不能改核心绕过审批，也不以嵌入 Loader 替代从零真实交互验证。账号、安装/联网、模型连接和 full provider 均是实施输入，不阻塞本设计交付，但阻塞相应 AC 签署。
+
+### 7.2 统一精确环境契约（AC-15）
+
+**选择收窄，不拓宽兼容范围**：拟将 `package.json` 的 engines 改为 node=`24.18.0`、npm=`11.16.0`，同步 package-lock 根元数据；不改锁定 DSH/Cordis 版本。engines 通常只是包管理器告警，不能替代运行期拒绝；不新增 preinstall hook 或修改全局 engine-strict。
+
+将现有 `host-runtime.ts` 的版本常量抽取至拟新增 `src/toolchain.ts`，并让 `config.ts` 的 npm 声明判断复用同一常量。类型模块只含版本与纯判断，不读磁盘、不启动进程。包 engines 和源常量有意保留两种消费形式，由拟新增 `tests/toolchain.test.mjs` 校验严格相等及锁根元数据一致；维护版本时必须同一变更更新并复验，防止新的双真源漂移。
+
+新增部署者显式运行的 `scripts/check-environment.mjs` 和 `check:environment` 脚本。预检读取插件 package.json 的精确 engines、当前 process.version。Node 不匹配先安全失败，不探测 npm 路径。对部署者显式指定的绝对 npm CLI 输入先 realpath，再从规范 CLI 的 dirname/../package.json 定位 npm 元数据，不能从输入别名 dirname 推断。允许可信 CLI 输入为可解析链接，拒绝悬空链接；对规范 CLI 及上述 package.json 路径 lstat，要求普通文件，package.json 本身为链接仍拒绝，与生产 readTrusted 次序一致。读取设与运行期相同的 1 MiB 上限及读取前后文件身份/大小/时间稳定性检查，再判断 npm name/version；异常安全失败，不宣称该检查消除 TOCTOU。输入只允许文档约定参数，缺路径或不匹配非零退出，输出固定错误码与安全建议，不打印原始异常/文件内容。不从项目 PATH/node_modules 搜索，不运行 npm --version 或任何项目脚本，不安装/修复依赖、不自动写出文件。此脚本是源码部署辅助程序，直接 node 运行且不依赖 dist/已安装 peers；现有 tarball 白名单暂不包含 scripts，压缩包用户按手册做同等人工核查，不暗示包内存在该命令。
+
+预检的通过只说明 Node/npm 元数据匹配，不表示 npm 分发包可信、宿主服务齐备或 full 可用。宿主版本/模块解析在部署说明核验，服务与 confinement 在真实会话和 `RuntimeHost.launch` 核验。运行期继续校验当前 mapped Node 身份、可信 npm CLI/metadata 摘要、冻结计划和逐项策略；预检结果不缓存为授权，不替代审批。发现路径不增加执行探针；不匹配环境可报告发现事实，但预览/执行仍按既有契约阻断。
+
+### 7.3 规范路径测试修复（AC-16）
+
+已定位 `tests/plugin.test.mjs` 的 `result.projectPath === root` 和 `tests/runtime-plugin.test.mjs` 的 `plan.projectPath === root`；root 来自 mkdtemp，宿主可能返回 realpath。拟在创建夹具后调用 node:fs/promises.realpath 得到 canonicalRoot，断言实际返回值严格等于 canonicalRoot。保留原 root 用于别名输入及清理，不能全局替换 `/private` 或让断言只比较 basename。工具输出若不是规范路径仍应失败；安全隐藏 `[withheld]` 的用例不执行 realpath。
+
+同一 runtime 用例还须严格对照完整 argv：Node 期望值取 realpath(process.execPath)，CLI 期望值取 realpath(显式可信 npmCliPath)，继续检查 run-script/script/--/args；不能仅改项目 root 或对实际 argv 再 realpath 掩盖非规范输出。适用前提是现有 local fs/process 同执行世界，远程 provider 不据此泛化。
+
+runtime-plugin 测试拟支持仅由验证者进程提供的 `DSH_PROJECT_CHECK_TEST_NPM_CLI` 绝对路径；这不是产品配置或模型输入。Windows 未设置时保留现有相邻 npm 默认路径；其他平台未设置时明确记录缺工具链前置，不猜测 PATH、Homebrew 或个人目录。已提供却相对/悬空/非普通文件/错误 npm metadata 属于失败，不以环境跳过吞掉；Node 版本或 provider 确实不可用则独立登记受阻，不计 AC-16 通过。配置/规范化只用于测试，生产设置仍由可信部署 npmCliPath 提供。
+
+普通元数据夹具可做跨平台回归；runtime-plugin 涉及精确 Node、npm 与宿主 provider，macOS 缺执行条件不得靠跳过断言声称通过。另审查其他直接临时路径比较点，按真实 fs 规范处理而非批量改动所有 Windows 字符串样例。macOS 若 tmpdir 本身已经规范化，需显式确认两个已存在别名确实解析同一对象再运行别名用例；不存在就记录受阻，不伪造 symlink 前提。
+
+生产 `MetadataReader.project/metadata` 的 fs.resolve、contains、lstat 和文件版本检查完全不变。重跑宿主拒绝、非文件、越界与配置链接逃逸回归；链接无法创建仍是受阻。直接 node:fs 仅限测试/部署脚本，不进入插件业务模块。
+
+### 7.4 最小纵向切片及高风险续验
+
+入口使用 §7.1 固定宿主与真实用户会话，沿用现有四工具 schema，不新增 approved 参数、快捷放行或报告写盘工具。使用验收专属、无网络依赖合成项目；短任务输出固定 run 标记与退出码，不借用生产项目。发现和预览分别记录未启动事实，UI 核对规范路径、argv、超时、digest 和生命周期风险后才一次批准。
+
+成功旅程在同会话取回 run 报告，对照 JSON/Markdown、实际 npm 输出与外部观察，再卸载验证四工具消失。拒绝旅程必须重新预览并在真实 UI 拒绝，检查 main/pre/post 均无启动标记。取消旅程使用独立新计划，等待可观察 readiness 再经宿主取消；AbortError 照常传播，同会话取部分报告，独立记录根/已识别后代 PID 和退出事实；不能把取消按钮点击或根退出当管理范围清空证据。卸载后缓存清理，应先取取消报告再卸载。
+
+首个切片可不测全量参数；其后依次验证：真实 npm 中文/空格/元字符及前导短横线 argv、pre/main/post 顺序与注入哨兵；0→非零→0 串行；超时/子孙 readiness/运行中卸载；真实 renderer 长输出/转义/安全隐藏与截断；批准后变更、busy、归属与重启。不得用 direct Node 或协议 fake 替代 npm/真实 UI。固定环境出现 EPERM 时保留 provider/策略/错误分类证据，不退到无约束执行、扩大 ACL 或修改 requireFullEnforcement；必要环境调整先授权并重测关联项。
+
+### 7.5 文件级接续任务与依赖
+
+以下 R-T 编号是本轮技术任务，区别于历史评审发现 R-01。全部为计划，未因写入本文而执行。设计评审与测试计划确认后才进入实施；不把整份设计当安装、Fork 推送或凭据授权。
+
+| 任务 | 文件/交付 | 依赖与验收映射 |
+|---|---|---|
+| R-T01 环境对齐 | package.json/package-lock.json、src/toolchain.ts（新增）、config.ts/host-runtime.ts、scripts/check-environment.mjs（新增）、tests/toolchain.test.mjs（新增）；同步 README/手册 | 本轮设计复评与测试计划；AC-15。匹配/不匹配、可信 CLI 别名与规范包位置、metadata 链接拒绝、schema 不变回归；不执行项目脚本 |
+| R-T02 路径断言 | tests/plugin.test.mjs、runtime-plugin.test.mjs，按需补已有读取边界测试 | 可与 R-T01 独立实施；AC-16/11；root/Node/CLI 的完整规范路径断言及测试专用 npm 路径前置；macOS 实测与 Windows 原边界回归，平台缺失单独受阻 |
+| R-T03 来源及根入口 | 仓库根 README.md（新增或增量）、docs/host-baseline.json、docs/host-reproduction.md（均新增）、现有手册/插件 README | Fork 账号/权限及源码核查；AC-14。来源未知不编造，命令未经实际核对不称可复现 |
+| R-T04 干净宿主 | 隔离目录固定 Fork 构建、插件装包/依赖图/overlay；复现说明填精确命令 | R-T01/03 + 安装/联网/交互授权；AC-14/12；禁止复用隐含 peers；验证并清理已登记临时资源 |
+| R-T05 最小真实切片 | 受控合成项目、真实审批参与、实际双报告与观察记录 | R-T04 + full provider；AC-01/04/06/10/12 子项；取消部分报告与卸载顺序见 §7.4 |
+| R-T06 高风险续验 | 复用现有 runner/workflow/runtime 测试并按需新增 npm/后代/展示夹具；若发现缺陷定点修复对应模块 | R-T05；AC-03～13 剩余范围；不预建新适配器绕过 EPERM |
+| R-T07 交付回归 | 后续代码复评、验收记录追加，TC 与 AC 追踪、手册状态更新 | R-T01～06；完整 TC-01～10 + AC-01～16。AC-16 未验不影响其他局部验证，但阻止完整签署 |
+
+### 7.6 测试交接、证据与减法检查
+
+后续 `TEST_PLAN.md` 保留原 TC 编号和业务预期，为 AC-14/15/16 追加用例或明确子项；不将 16 个 AC 当 16 项自动通过。新增契约测试包括 engines/锁/纯常量/预检一致、缺失/错误 npm metadata 和无脚本启动；路径别名与安全负例分开。真实 UI 展示和满要求 provider 仍是人工/集成证据，不用源码关键字断言替代。
+
+证据追加到既有 08-acceptance 目录，按本轮目录或时间区分：环境/制品身份、命令和退出码、配置的脱敏摘要、计划/run ID、审批/拒绝/取消展示、真实双报告与进程/副作用观察。保存行为由验收者执行，不改变插件无报告写盘功能。代码或宿主基线变化需说明旧证据是否重测；历史 147/148 及装包 1/1 仅作历史，不自动迁移到新环境。
+
+成本控制：新增两个纯版本消费点用一致性测试约束，一份宿主详细复现说明、一份公开来源清单；不增报告字段、服务、自动部署器、UI、缓存持久化或跨平台运行适配器。Fork/清单的持续维护成本是每次宿主升级重做来源、干净启动与审批/沙箱验证；版本升级触发 AC-15 矩阵，路径修复不触发兼容平台扩张。若精确 Fork 无法与现有 peers/CLI 装配，在评审/实施中回报具体冲突，不静默换 SHA。
+
+## 8. 本轮交接结论
+
+用户已确认 PRD 和第 3 步设计，并授权第 4 步评审与修复。本轮初评记录于 design_review，按 DR-01/02 定点修订 §7.2/7.3、R-T01/02 与附录 F/G，再由同一助手进行文档自复评；最终结论以同目录评审及 fix_recheck 为准，不冒称独立第三方或产品验证。
+
+本轮未改 PRD、生产代码、package/lock、现有测试计划或验收历史。Fork 信息/权限、真实交互及审批参与、满足 full 要求的 provider、安装/联网授权和 macOS 环境继续各自阻塞对应执行；不得以文档复评关闭。第 4 步完成后暂停，确认后才同步第 5 步测试计划，不自动编码、安装或启动宿主。
 

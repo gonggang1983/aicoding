@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, rm, readdir } from 'node:fs/promises';
+import { mkdtemp, writeFile, rm, readdir, realpath, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Context } from '@deepseek-ai/cordis';
@@ -13,11 +13,13 @@ import * as plugin from '../dist/index.js';
 // NOT claimed as model-loop / real UI / approval integration evidence.
 test('independent plugin registers discovery, invokes safely, and unregisters on disposal', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-plugin-'));
+  const canonicalRoot = await realpath(root);
+  const aliasParent = await mkdtemp(join(tmpdir(), 'dsh-plugin-alias-'));
   const ctx = new Context();
   const fibers = [];
   t.after(async () => {
-    for (const fiber of fibers.reverse()) await fiber.dispose();
-    await rm(root, { recursive: true, force: true });
+    try { for (const fiber of fibers.reverse()) await fiber.dispose(); }
+    finally { await rm(aliasParent, { recursive: true, force: true }); await rm(root, { recursive: true, force: true }); }
   });
   for (const [entry, config] of [[LocalFileSystem, { cwd: root }], [SystemPrompt, {}], [Tools, {}]]) {
     const fiber = ctx.plugin(entry, config);
@@ -42,7 +44,7 @@ test('independent plugin registers discovery, invokes safely, and unregisters on
   assert.equal(result.configStatus, 'missing');
   assert.equal(result.configuredTaskCount, 0);
   assert.equal(result.candidateCount, 3);
-  assert.equal(result.projectPath, root);
+  assert.equal(result.projectPath, canonicalRoot);
   assert.equal(result.overall, 'inconclusive');
   assert.equal(result.reportVersion, 1);
   const rendered = tool.output.render(args, result)[0].text;
@@ -57,6 +59,29 @@ test('independent plugin registers discovery, invokes safely, and unregisters on
   await assert.rejects(tool.execute({}, { arguments: {}, signal }));
   const defaulted = await tool.execute({}, { arguments: {}, signal, agent: { session: { header: { cwd: root } } } });
   assert.deepEqual(defaulted.candidates, ['build', 'custom', 'test']);
+  await t.test('real directory alias returns the exact canonical project path', async sub => {
+    const alias = join(aliasParent, 'project');
+    try { await symlink(root, alias, process.platform === 'win32' ? 'junction' : 'dir'); }
+    catch (error) {
+      if (['EPERM', 'EACCES'].includes(error.code)) { sub.skip('Cannot create alias; discovery alias remains unverified.'); return; }
+      throw error;
+    }
+    assert.equal(await realpath(alias), canonicalRoot);
+    const aliasArgs = { projectPath: alias };
+    const value = await tool.execute(aliasArgs, { arguments: aliasArgs, signal });
+    assert.equal(value.projectPath, canonicalRoot);
+  });
+  await t.test('macOS existing /var and /private/var aliases', async sub => {
+    if (process.platform !== 'darwin') { sub.skip('macOS unavailable; AC-16 remains pending.'); return; }
+    const alternate = root.startsWith('/private/var/') ? root.slice('/private'.length) : root.startsWith('/var/') ? `/private${root}` : undefined;
+    if (!alternate) { sub.skip('Temporary root has no native /var alias; AC-16 remains pending.'); return; }
+    try { assert.equal(await realpath(alternate), canonicalRoot); }
+    catch (error) { if (error.code === 'ENOENT') { sub.skip('Native alias unavailable; AC-16 remains pending.'); return; } throw error; }
+    for (const projectPath of [root, alternate]) {
+      const aliasArgs = { projectPath };
+      assert.equal((await tool.execute(aliasArgs, { arguments: aliasArgs, signal })).projectPath, canonicalRoot);
+    }
+  });
   await t.test('discovery validates private configuration without exposing secret-bearing labels or args', async () => {
     const privateConfig = {
       version: 1,

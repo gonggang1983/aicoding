@@ -1,5 +1,9 @@
 # 第 6 步实施记录：最小宿主集成切片
 
+> 第二轮评语整改（2026-11-25，当前增量）：用户要求使用 my-infra 再做一轮并继续。按 my-implement-code 和有效设计 R-T07/T-08 修复 CR-PKG01：共享显式 35 文件白名单，新增普通测试中的真实 pack dry-run 及缺失/额外/等量替换负例；opt-in 安装测试复用同一契约，增加安装后精确 engines/toolchain 字节核对。修复前旧断言 35≠33 红灯退出 1，修复后 strict build + 全量 **170 项 / 167 通过 / 0 失败 / 3 跳过**，定点 2/2 通过。未执行安装，安装后新增断言尚未实际验证；未改生产源码/package/lock/策略。来源 refs 重查成功，隔离 clone 超时、固定 commit 浅 fetch curl 28，均最终清理，无本地 Git/构建证明。详见[本轮证据](../08-acceptance/evidence/feedback-round-2.json)和[复评](../07-code-review/fix_recheck.md)。Windows 内置 provider 恒报 partial 与部署 full 的能力冲突已查明，交主编排者/用户决定，不降要求或预建绕过适配器。以下前轮记录保留。
+
+> 当前评语整改轮：用户授权优先实施 R-T01/02，精确版本/只读预检与规范路径断言已完成代码及开发回归。strict build + npm test：**167 项 / 164 通过 / 0 失败 / 3 跳过**（macOS 两子项缺平台，后代 EPERM 一项）。详见 [toolchain_path_recheck](toolchain_path_recheck.md)。本轮未安装或启动交互宿主，不签署 AC 或第 6 步整体通过，暂停本阶段；下文为历史。
+
 > 最新续执行：用户要求继续完成编码阶段。本轮补齐真实 Git 集成、修复管道尾部/异常关闭竞态、增加固定恢复建议及后续调度阻断回归。`npm test` 为 **140 项 / 139 通过 / 0 失败 / 1 受阻跳过**。核心源码与当前可执行开发验证已收尾；G-02/T-01、真实 UI 和独立装包仍未闭环，不能将第 6 步整体或业务 AC 标通过。详见末节；前轮保留为历史。
 
 [返回 BRIEF](../BRIEF.md) · [技术设计](../03-design/TECH_DESIGN.md) · [测试计划](../05-test-plan/TEST_PLAN.md)

@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "status": "public-source-files-verified-local-git-clone-network-blocked",
+  "observedAt": "2026-11-24T09:07:50.071Z",
+  "latestSourceRetrievalFinishedAt": "2026-11-25T08:31:31.894Z",
+  "upstream": {
+    "url": "https://github.com/deepseek-ai/deepseek-harness",
+    "selectedCommit": "39163dd30f703a79079e2d2446545cff3c453738",
+    "selectionSource": "mai-specs/999-dsh-project-check/03-design/TECH_DESIGN.md section 4.1",
+    "version": "0.2.2-rc.3"
+  },
+  "fork": {
+    "url": "https://github.com/gonggang1983/deepseek-harness",
+    "userProvided": true,
+    "relationshipEvidence": "GitHub public HTML: repository_nwo and forked from deepseek-ai/deepseek-harness",
+    "observedRef": "refs/heads/master",
+    "observedHead": "4b399c39a6d1479cd84ca591b4d7c88e24d38a96",
+    "observedHeadMatchesSelectedCommit": false,
+    "targetCommit": "39163dd30f703a79079e2d2446545cff3c453738",
+    "deliveryRef": null,
+    "deliveryCommit": null,
+    "localGitReachabilityVerified": false,
+    "note": "Fixed-commit files are accessible through the Fork namespace. This does not prove local Git reachability or ancestry. No branch was created/pushed and the default branch was not selected as a replacement baseline."
+  },
+  "cloneVerification": {
+    "authorizedScope": "Temporary clone outside coursework repository; fixed commit, lock and source-layout inspection only; automatic cleanup; no dependency installation, hooks, host startup or stage-8 acceptance.",
+    "status": "blocked-network",
+    "url": "https://github.com/gonggang1983/deepseek-harness.git",
+    "cloneOptions": ["--no-checkout", "--filter=blob:none", "--single-branch", "--branch", "master", "--no-tags", "--template="],
+    "userAndSystemGitConfigExcluded": true,
+    "hooksDisabled": true,
+    "credentialPromptsDisabled": true,
+    "worktreeCheckedOut": false,
+    "usableCloneObtained": false,
+    "commitAndBlobChecksExecuted": false,
+    "sourceLayoutCheckedFromGit": false,
+    "attempts": [
+      {
+        "number": 1,
+        "finishedAt": "2026-11-24T10:04:37.071Z",
+        "gitExitCode": 128,
+        "error": "Recv failure: Connection was reset",
+        "ownedTemporaryRootRemoved": true
+      },
+      {
+        "number": 2,
+        "finishedAt": "2026-11-24T10:05:58.254Z",
+        "gitExitCode": 128,
+        "error": "Failed to connect to github.com:443 after 21084 ms: Could not connect to server",
+        "ownedTemporaryRootRemoved": true
+      },
+      {
+        "number": 3,
+        "renewedUserAuthorization": true,
+        "temporaryRootCreatedAt": "2026-11-24T10:09:19.7633444Z",
+        "httpVersionOverride": "HTTP/1.1",
+        "gitExitCode": null,
+        "error": "spawnSync git ETIMEDOUT; tool reported process timeout",
+        "initialCleanupSucceeded": false,
+        "initialCleanupError": "EPERM removing owned temporary root",
+        "cleanupFollowUp": "Rechecked exact owned root: only empty-hooks remained and no matching root-command-line Git process was observed; removed the confirmed empty child and root without escalation.",
+        "ownedTemporaryRootRemoved": true,
+        "cleanupConfirmedAt": "2026-11-24T10:16:39.1138557Z"
+      }
+    ],
+    "latestRound": {
+      "date": "2026-11-25",
+      "readOnlyRefsExitCode": 0,
+      "observedMasterUnchanged": true,
+      "fourthCloneExitCode": null,
+      "fourthCloneError": "ETIMEDOUT after 60000 ms; initial cleanup EPERM; exact owned empty-hooks/root removed on follow-up",
+      "fixedCommitShallowFetchExitCode": 128,
+      "fixedCommitShallowFetchError": "curl 28: less than 1 bytes/sec for 10 seconds; expected packfile",
+      "allOwnedTemporaryRootsRemoved": true,
+      "localGitCommitOrBlobChecksReached": false,
+      "evidencePath": "mai-specs/999-dsh-project-check/08-acceptance/evidence/feedback-round-2.json"
+    },
+    "allOwnedTemporaryRootsRemoved": true,
+    "evidencePath": "mai-specs/999-dsh-project-check/06-implementation/fork_clone_recheck.md"
+  },
+  "toolchain": {
+    "pluginNode": "24.18.0",
+    "pluginNpm": "11.16.0",
+    "cordis": "4.1.0",
+    "hostDeclaredNodeRange": ">=24.9.0",
+    "hostDeclaredPackageManager": "pnpm@11.28.5",
+    "hostPackageManagerUsedForBuild": null
+  },
+  "publicSourceFiles": [
+    {
+      "path": "package.json",
+      "sha256": "7908c5ec2a530298f1608c18481be46c6fc3d4676bc18861c46594fbd3666796",
+      "bytes": 20238,
+      "matchedUpstreamAtSelectedCommit": true
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "f24382753b03786b280ebe8d4cb87e04fa6eb9cad589a9047d9ad1953ab64c7f",
+      "bytes": 1260013,
+      "matchedUpstreamAtSelectedCommit": true
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "sha256": "0a7979fbaed244ccb2f35a97cffcae84c54925ac9699cdc4d667c2ac044869a9",
+      "bytes": 6514,
+      "matchedUpstreamAtSelectedCommit": null
+    },
+    {
+      "path": "README.md",
+      "sha256": "0f5516be2acde776f05572cbc8c3093c90549afe04ce118e11157d073d5d15f4",
+      "bytes": 2673,
+      "matchedUpstreamAtSelectedCommit": null
+    },
+    {
+      "path": "scripts/build.ts",
+      "sha256": "f0f24f368adf84d2231b2ffc94a684510cce995f26fd5ebfeac7d438ad9751b1",
+      "bytes": 8977,
+      "matchedUpstreamAtSelectedCommit": null
+    },
+    {
+      "path": "apps/cli/src/bin.ts",
+      "sha256": "7081b6503a635eb6c6d9c3e4619e740afe157252b246aa17acbf1a1ceec54c88",
+      "bytes": 2800,
+      "matchedUpstreamAtSelectedCommit": null
+    },
+    {
+      "path": "apps/cli/src/args.ts",
+      "sha256": "adff9b75449f883529021bd931a25a380df25edbbf7fbda2e65e6ab2824128cd",
+      "bytes": 10485,
+      "matchedUpstreamAtSelectedCommit": null
+    }
+  ],
+  "publicSourceFilesEvidence": {
+    "urlTemplate": "https://raw.githubusercontent.com/gonggang1983/deepseek-harness/39163dd30f703a79079e2d2446545cff3c453738/{path}",
+    "hashMethod": "SHA-256 of successful HTTPS response body bytes held in memory, not rendered web text or a local checkout",
+    "scope": "Only listed files; not a full source-tree equivalence proof. Null comparisons were not performed."
+  },
+  "plugin": {
+    "url": "https://github.com/gonggang1983/aicoding",
+    "relativeRoot": "dsh-plus/mai",
+    "version": "0.1.0",
+    "observedRepositoryHead": "a17f72372f9ccda1047b3b9ba21b942a0a56dc37",
+    "deliveryCommit": null,
+    "worktreeDirty": true,
+    "worktreeNote": "Tracked modifications and untracked R-T01/02 files plus R-T03 documentation are not contained in observedRepositoryHead. No commit or push was performed; a clean clone of that HEAD alone does not reproduce this working tree.",
+    "packageLockSha256": "17825c56e90e52d5bf733886826736486f1e4dc17992a39e89b9261288b157c1"
+  },
+  "artifacts": [],
+  "runtime": {
+    "cleanCheckoutVerified": false,
+    "hostBuiltFromSelectedForkCommit": false,
+    "pluginInstalledIntoCleanHost": false,
+    "moduleGraphVerified": false,
+    "interactiveSessionVerified": false,
+    "fullEnforcementVerified": false,
+    "installedWindowsDefaultProviderCapability": "windows-acl is partial by construction; installed source and lib reviewed, not proved identical to selected Fork SHA. Requires a compatible real full provider or an explicitly reviewed platform/scope decision, not repeated installation.",
+    "acceptance": "blocked-not-signed-off"
+  },
+  "remaining": [
+    "Once Git HTTPS connectivity is available, retry the already-authorized isolated source-only clone, verify selected commit reachability and blob/layout identity, and record the actual delivery ref/commit without silently using master. Four clone attempts and one exact-commit shallow fetch failed; refs retrieval now works but pack transfer remains blocked and local Git evidence is still missing.",
+    "Record the plugin delivery commit or a reviewable source snapshot/diff including untracked implementation files.",
+    "Authorize and review dependency acquisition, lifecycle/native builds, clean host/profile setup and model connections separately.",
+    "Build host/plugin, record actual package-manager versions and artifact relative paths/SHA-256, and verify actual launched source/module graph.",
+    "Complete TC-11 clean reproduction and related real UI/full/npm/descendant journeys; complete macOS TC-13 separately."
+  ]
+}

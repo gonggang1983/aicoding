@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "scope": "Feature 999: authorized current-package offline local installation, bounded regressions and Windows/full design review",
+  "date": "2026-11-26",
+  "finalPackageRunDateUtc": "2026-11-27",
+  "authorization": {
+    "temporaryOfflinePluginInstall": true,
+    "allNpmLifecycleScriptsDisabled": true,
+    "windowsFullDesignReview": true,
+    "interactiveHostStartup": false,
+    "modelConnection": false,
+    "fullRequirementRelaxation": false,
+    "hostCoreModification": false,
+    "newProviderInstallationOrImplementation": false
+  },
+  "workflow": {
+    "profile": "standard",
+    "maiVersion": "0.0.14",
+    "localSkills": ["my-implement-code", "my-review-code", "my-review-design"],
+    "execution": "Main assistant sequentially used local instructions/shared contracts; no independent subagent/audit is claimed.",
+    "memoryRecall": { "implement": "empty", "code-review": "empty", "design-review": "empty" },
+    "priorDoctorDrift": "Not auto-repaired; see feedback-round-2.json."
+  },
+  "identity": {
+    "platform": "win32",
+    "architecture": "x64",
+    "node": "v24.18.0",
+    "npm": "11.16.0",
+    "installedDsh": "0.2.2-rc.3",
+    "cordis": "4.1.0",
+    "repositoryHead": "a17f72372f9ccda1047b3b9ba21b942a0a56dc37",
+    "worktreeDirty": true,
+    "deliveryCommit": null,
+    "stagedChangesObserved": false,
+    "forkSourceProvenanceVerified": false
+  },
+  "changes": {
+    "testFile": "tests/packaging/package.test.mjs",
+    "testOnlyChanges": ["CLI-level offline/ignore-scripts and cache under owned temporary root for pack/install", "Emit actual tarball SHA-256"],
+    "unchanged": ["production src", "package.json", "package-lock.json", "tsconfig.json", "deployment patch/full gate", "PRD", "TECH_DESIGN", "CODE_DESIGN", "TEST_PLAN", "ROADMAP", "test timeouts"],
+    "existingWorktreeChangesPreserved": true,
+    "docs": "Package self-review, Windows/full review and evidence/navigation/manual status updated; historical facts retained."
+  },
+  "runs": [
+    {
+      "label": "first-main-default-concurrency",
+      "command": "node --test --test-reporter=tap tests/*.test.mjs",
+      "cwd": "dsh-plus/mai",
+      "startedAt": "2026-11-26T10:01:54.055Z",
+      "finishedAt": "2026-11-26T10:02:15.797Z",
+      "exitCode": 1,
+      "summary": { "tests": 170, "pass": 166, "fail": 1, "cancelled": 0, "skipped": 3, "todo": 0, "durationMs": 21529.1689 },
+      "failure": {
+        "name": "real confined runner: passed/0, no npm/project scripts or unconfined fallback",
+        "location": "tests/runner.test.mjs:26:3; assertion at 31:12",
+        "durationMs": 5501.4127,
+        "expected": "passed",
+        "actual": "failed",
+        "status": "Intermittent regression risk OPEN; assertion did not log the exact runTask reason.",
+        "hypothesisNotDiagnosis": "5-second finite-task budget/startup load may be involved; root cause not confirmed."
+      },
+      "stdoutSha256": "0ef3433e101934f627002e42337f02421aeb73ba2ef4bef71c1a03838a407164",
+      "stderr": ""
+    },
+    {
+      "label": "focused-unchanged-existing-runner",
+      "command": "node --test --test-reporter=tap tests/runner.test.mjs",
+      "cwd": "dsh-plus/mai",
+      "startedAt": "2026-11-26T10:06:37.275Z",
+      "finishedAt": "2026-11-26T10:06:41.349Z",
+      "exitCode": 0,
+      "summary": { "tests": 11, "pass": 11, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "durationMs": 3949.0182 },
+      "stdoutSha256": "36835cc2a00d888bdd5f5842439965eb6132c8295edbf952bd92780f49aade05",
+      "stderr": ""
+    },
+    {
+      "label": "one-bounded-unchanged-main-default-concurrency-recheck",
+      "command": "node --test --test-reporter=tap tests/*.test.mjs",
+      "cwd": "dsh-plus/mai",
+      "startedAt": "2026-11-26T10:06:41.351Z",
+      "finishedAt": "2026-11-26T10:07:00.174Z",
+      "exitCode": 0,
+      "summary": { "tests": 170, "pass": 167, "fail": 0, "cancelled": 0, "skipped": 3, "todo": 0, "durationMs": 18711.3999 },
+      "stdoutSha256": "e2de309fdf21ec2371c3e4108a4f5618b1b889f147bd470784957b89c68dc045",
+      "stderr": "",
+      "limitations": "No concurrency/timeout/code/permission change, no new skip. Later pass does not erase/close first failure."
+    },
+    {
+      "label": "final-strict-build",
+      "command": "node node_modules/typescript/bin/tsc -p tsconfig.json",
+      "cwd": "dsh-plus/mai",
+      "startedAt": "2026-11-27T01:37:11.372Z",
+      "finishedAt": "2026-11-27T01:37:19.574Z",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "final-authorized-offline-package",
+      "command": "node --test --test-reporter=tap tests/packaging/package.test.mjs",
+      "cwd": "dsh-plus/mai",
+      "startedAt": "2026-11-27T01:37:19.577Z",
+      "finishedAt": "2026-11-27T01:37:28.567Z",
+      "exitCode": 0,
+      "summary": { "tests": 1, "pass": 1, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "durationMs": 8878.3409 },
+      "stdoutSha256": "b511bcd981ab4ea9146fb88171710c5ed4e80687ceb7eae07ae55a73b5531532",
+      "stdout": "TAP version 13\n# Subtest: offline tarball: real DSH patch boot, discovery/never rejection/report and loader unload\nok 1 - offline tarball: real DSH patch boot, discovery/never rejection/report and loader unload\n  ---\n  duration_ms: 6256.7387\n  type: 'test'\n  ...\n# Artifact SHA-256: 480896bd07d94b6f7cc656546d58cc521aef6bd3c2835acd2fd48f272bb8ae0c; offline=true; ignore-scripts=true; cache inside owned temporary root.\n# Offline dsh-project-check-0.1.0.tgz; 35 allowlisted files; real app-boot/Loader, never approval, existing host peers. Not a UI/model-loop or npm execution proof.\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 8878.3409\n",
+      "stderr": ""
+    }
+  ],
+  "lifecycleSuppression": {
+    "outer": "Explicit node compiler/test entrypoints, not npm run; supplied npm_config_ignore_scripts=true and npm_config_offline=true.",
+    "pack": "node <trusted-adjacent-npm-cli> --offline --ignore-scripts --cache <owned-root/npm-cache> pack --json --ignore-scripts --pack-destination <owned-root>",
+    "install": "node <trusted-adjacent-npm-cli> --offline --ignore-scripts --cache <owned-root/npm-cache> install <owned-root/dsh-project-check-0.1.0.tgz> --offline --ignore-scripts --legacy-peer-deps --no-audit --no-fund --package-lock=false",
+    "note": "Explicit compiler/tests still execute code; disabling lifecycle scripts does not mean no commands ran."
+  },
+  "artifact": {
+    "filename": "dsh-project-check-0.1.0.tgz",
+    "entryCount": 35,
+    "sha256": "480896bd07d94b6f7cc656546d58cc521aef6bd3c2835acd2fd48f272bb8ae0c",
+    "retained": false,
+    "readmeInputSha256": "c9f95b294efb2f6f30ed54c1e302e9d4c067953414da55e952b255d4be07f540",
+    "meaning": "Observed bytes in final run, then self-cleaned; not a retained release/provenance/reproducible-build certificate.",
+    "assertionsPassed": ["complete explicit 35-file allowlist", "installed exact engines", "installed toolchain JS/declaration equal current build", "src/index.ts absent", "installed dist loaded by actual patch/Loader", "four tools and no export", "discovery and frozen preview", "real never-policy rejection, null startedAt", "same-session report equality", "project only two original config files", "four tools absent after Loader removal", "warnings zero"],
+    "limitations": ["existing host peers shared by temporary junction", "not clean complete DSH install", "no UI/model loop", "no project npm/pre/main/post execution", "no full-enforcement successful launch", "no npm peer auto-install tested"]
+  },
+  "skips": [
+    { "count": 2, "reason": "macOS native alias discovery/runtime unavailable; AC-16 pending" },
+    { "count": 1, "reason": "G-02 confined child spawn EPERM, no child-ready/descendant termination/npm lifecycle proof" }
+  ],
+  "inputSnapshot": {
+    "capturedAfterFinalPackageRun": true,
+    "count": 45,
+    "pathDefinition": "All files recursively under src/, tests/, scripts/, plus package.json, package-lock.json, tsconfig.json, cordis.patch.example.yml, sorted by relative path.",
+    "algorithm": "SHA-256 of UTF-8 concatenation of each sorted relative path + NUL + lowercase SHA-256 of its exact file bytes + LF.",
+    "aggregateSha256": "9031b0628c1deae936230a19cde1c9ba5f2097d10a621061b37f5fcfacee6ace",
+    "selectedFileSha256": {
+      "tests/packaging/package.test.mjs": "f58bf908736be0d3e8d5fbc6e8cc34b2eb3c1242cd9e0008bf91d763251bb5f1",
+      "tests/runner.test.mjs": "7b599bbe981cd194f3ea5aa33e94f1d01aa68a2ec129b117518f0d6851bd8509",
+      "package-lock.json": "17825c56e90e52d5bf733886826736486f1e4dc17992a39e89b9261288b157c1",
+      "package.json": "55d4116b42b214807f4e61d2113413396a8bac851934e3f58e710d56aadcef84",
+      "cordis.patch.example.yml": "2083de756b9f0047bafbd8c554c220d59d2cf64be98c59d2f89d062c6524d97e",
+      "src/host-runtime.ts": "034fd8614c058dd5cdc88df7175770c628bbd63cd0ec1103e1a55b171149fe72"
+    },
+    "excluded": ["README (separate artifact input hash)", "process documents", "dist", "installed dependencies", "OS binaries"],
+    "limitations": "Final input snapshot, not an independently captured before/after invariant or delivery commit. Main TAP outputs retained only as hashes/summaries, not full archived raw logs."
+  },
+  "reviewedDependencySha256": {
+    "node_modules/@deepseek-ai/dsh-sandbox/src/index.ts": "d9fbfa24e8a7d0779eb18809333a26450d854eae2e837b8a07e424d4f496eeac",
+    "node_modules/@deepseek-ai/dsh-sandbox-local/src/index.ts": "8d206c160410e633bfb227198a9292ae3f98737188bb7ef4c4c20b4fe6caab38",
+    "node_modules/@deepseek-ai/dsh-sandbox-local/lib/index.js": "3557bb25aaabd8c860055b767aeede31b5cd41600c37d2e5fda361e209705eb1",
+    "node_modules/@deepseek-ai/dsh-fs/src/index.ts": "02ea38efdbe94baf5418fd8bbcb26c2dc2e728679727f0ea4f48a74eaf51f4f3",
+    "node_modules/@deepseek-ai/dsh-subprocess/src/index.ts": "a84e23a0ffb80b816f10f4494e9aa90755986dab80e24ac54d8fb909d659875c",
+    "node_modules/@deepseek-ai/dsh-subprocess-local/README.zh.md": "ca877c4a8bc389ec8cb5a2828ef3f4380f1ecccc537b9e55c8d7cfee75f9546a",
+    "node_modules/@deepseek-ai/dsh-sandbox-windows-acl/README.zh.md": "d9c8d3e371162c10fdcf9595457944ef053db225875ae0a995ecfdb0620cc05c"
+  },
+  "capabilityReview": {
+    "report": "../../04-design-review/windows_full_recheck.md",
+    "conclusion": "Deployment capability plan needs revision; specific compliant provider availability unverified.",
+    "WF-01": "Default Windows ACL runner is partial; Job/reinstall/label override cannot establish full.",
+    "WF-02": "Container/VM argv-only wrapper conflicts with existing same-world capability/path/toolchain/managed-range assumptions.",
+    "recommendation": "First investigate one auditable native same-world Windows/full candidate in bounded feasibility design, not automatic host/core/backend implementation.",
+    "notClaimed": "No assertion that all Windows providers are impossible or that a selected new provider already works."
+  },
+  "cleanup": {
+    "observedNewDshTemporaryNames": [],
+    "packageRootTarballs": [],
+    "installAndCacheUnderOwnedMkdtemp": true,
+    "peerJunctionUnlinkedBeforeRootRemoval": true,
+    "unknownPreExistingDirectoriesDeleted": false,
+    "wholeOsZeroSideEffectsClaimed": false
+  },
+  "acceptance": {
+    "status": "blocked",
+    "phase": "draft",
+    "roadmapAdvanced": false,
+    "tc": { "complete": 0, "partialPending": 6, "blocked": 7 },
+    "acFullySignedOff": 0,
+    "closedLocalGap": "Current 35-file offline local installation/engines/toolchain/Loader never-rejection/report/unload",
+    "remaining": ["Windows/full compatible provider and real npm/descendants", "real UI/user approval/cancel/renderer", "fixed Fork/source/build/actual-entry provenance", "native macOS", "intermittent direct-Node runner failure"],
+    "prohibitedActionsPerformed": false
+  }
+}

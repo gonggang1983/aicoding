@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "scope": "Stage-8 remediation acceptance recheck; existing local dependency graph; not a clean Fork runtime",
+  "observedAt": "2026-11-24T10:38:49.761Z",
+  "authorization": "User allowed stage-8 continuation and requested continuing until its completion. Existing prohibitions on dependency installation, hooks and host startup were not overridden. No model connection or credential configuration was authorized.",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.18.0",
+    "npm": "11.16.0",
+    "git": "2.55.0.windows.2",
+    "dependencies": {
+      "@deepseek-ai/dsh": "0.2.2-rc.3",
+      "@deepseek-ai/cordis": "4.1.0",
+      "@deepseek-ai/dsh-subprocess-local": "0.2.2-rc.3",
+      "@deepseek-ai/dsh-sandbox-local": "0.2.2-rc.3"
+    },
+    "pathDshCommandPresent": false,
+    "localDshCmdShimPresent": true,
+    "dshHomeVariablePresent": false,
+    "testNpmCliVariablePresent": false,
+    "personalProfilesRead": false,
+    "usableInteractiveEndpointProvided": false,
+    "browserUiControlToolAvailable": false,
+    "observedProbeMode": "read-only",
+    "observedProbeEnforcement": "partial",
+    "deploymentRequireFullEnforcementLowered": false
+  },
+  "identity": {
+    "repositoryHead": "a17f72372f9ccda1047b3b9ba21b942a0a56dc37",
+    "worktreeDirty": true,
+    "deliveryCommit": null,
+    "note": "Repository HEAD alone does not contain the current source/tests/scripts or documentation increments. This is a working-tree input snapshot, not a committed release identity.",
+    "packageLockSha256": "17825c56e90e52d5bf733886826736486f1e4dc17992a39e89b9261288b157c1",
+    "inputFileCount": 43,
+    "inputManifestSha256": "e1fe707fe91bb439c98d70ede939e7802294cad5b637a802a245149411bd25e1",
+    "inputManifestAlgorithm": "Recursively enumerate regular files under src/tests/scripts plus package.json, package-lock.json, tsconfig.json and cordis.patch.example.yml; sort POSIX-relative paths; concatenate path + NUL + SHA256(raw file bytes) + LF; SHA256 of UTF-8 concatenation. No trailing normalization.",
+    "inputPaths": [
+      "cordis.patch.example.yml", "package-lock.json", "package.json", "scripts/check-environment.mjs",
+      "src/config.ts", "src/coordinator.ts", "src/git.ts", "src/host-runtime.ts", "src/host.ts", "src/index.ts", "src/limits.ts", "src/plan.ts", "src/project.ts", "src/redact.ts", "src/report.ts", "src/runner.ts", "src/schemas.ts", "src/toolchain.ts", "src/tools.ts", "src/types.ts",
+      "tests/config.test.mjs", "tests/coordinator-lifecycle.test.mjs", "tests/environment.test.mjs", "tests/git-integration.test.mjs", "tests/git-runtime.test.mjs", "tests/helpers/npm-cli.mjs", "tests/host.test.mjs", "tests/packaging/package.test.mjs", "tests/plugin.test.mjs", "tests/project.test.mjs", "tests/redact.test.mjs", "tests/review-regressions.test.mjs", "tests/runner.test.mjs", "tests/runtime-boundaries.test.mjs", "tests/runtime-gate.test.mjs", "tests/runtime-plugin.test.mjs", "tests/runtime-policy.test.mjs", "tests/runtime-toolchain.test.mjs", "tests/safety.test.mjs", "tests/tool-errors.test.mjs", "tests/toolchain.test.mjs", "tests/workflow.test.mjs", "tsconfig.json"
+    ],
+    "inputsUnchangedAfterTests": true,
+    "manifestRecheckedAt": "2026-11-24T10:38:49.761Z",
+    "excludedFromInputSnapshot": ["dist", "node_modules", "documentation", "personal configuration", "OS binaries"],
+    "packagingTestIncludedInSnapshotButNotExecuted": true,
+    "fixedForkLocalGitEvidence": "blocked-network; see docs/host-baseline.json cloneVerification",
+    "fixedForkBuiltOrLaunched": false
+  },
+  "checks": {
+    "trustedToolchainPreflight": {
+      "command": "node scripts/check-environment.mjs --npm-cli <explicit trusted canonical npm/bin/npm-cli.js>",
+      "cwd": "dsh-plus/mai",
+      "exitCode": 0,
+      "stdout": "ENVIRONMENT_OK: Node/npm metadata match. Still verify provenance, host services, approval and full enforcement.",
+      "stderr": ""
+    },
+    "relativeCliNegativePreflight": {
+      "command": "node scripts/check-environment.mjs --npm-cli relative/npm-cli.js",
+      "cwd": "dsh-plus/mai",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "stdout": "ENV_ARGUMENTS: Supply exactly --npm-cli and one trusted absolute path to npm bin/npm-cli.js.",
+      "stderr": ""
+    },
+    "firstNpmTest": {
+      "startedAt": "2026-11-24T10:31:37.024Z",
+      "finishedAt": "2026-11-24T10:32:04.895Z",
+      "exitCode": 0,
+      "stdoutSha256": "31d17c981f213b79e67abbc106c8a4e2a81eb6c4b81df936aee01ccb3eff1542",
+      "note": "Strict build and tests exited 0; TAP-only summary extraction did not match the colored default reporter. Counts are taken from the successful explicit capture below, not inferred for this run."
+    },
+    "failedCaptureWrapper": {
+      "exitCode": 1,
+      "reason": "Inline summary-capture regex arrived with an invalid token and failed Node parsing before spawning npm. This was an evidence-wrapper error, not a product test failure; corrected in the next inline invocation without changing source files.",
+      "npmTestStarted": false
+    },
+    "finalNpmTest": {
+      "command": "node <trusted canonical npm/bin/npm-cli.js> test",
+      "equivalentScript": "npm test (pretest: npm run build; test: node --test tests/*.test.mjs)",
+      "cwd": "dsh-plus/mai",
+      "startedAt": "2026-11-24T10:35:08.311Z",
+      "finishedAt": "2026-11-24T10:35:27.694Z",
+      "exitCode": 0,
+      "strictBuildPassed": true,
+      "tests": 168,
+      "suites": 0,
+      "passed": 165,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 3,
+      "todo": 0,
+      "testRunnerDurationMs": 10974.5641,
+      "stdoutSha256": "b3d8bf17082278cd87d4fb02d5d57d7af60b6d42dd64206b5ab9b7680300d7f2",
+      "stdoutEvidence": "Captured in memory through the terminal tool; ANSI stripped only for summary extraction; digest refers to original stdout, not this JSON or a retained raw log.",
+      "stderr": "",
+      "skips": [
+        {"test": "macOS existing /var and /private/var aliases", "reason": "macOS unavailable; AC-16 remains pending"},
+        {"test": "G-02: cancellation ends a ready synthetic parent and its provider-managed child", "reason": "Confined child spawn EPERM; child readiness and descendant cancellation not verified"},
+        {"test": "macOS native alias preserves canonical root and complete argv", "reason": "macOS unavailable; AC-16 runtime remains pending"}
+      ]
+    }
+  },
+  "cleanup": {
+    "newObservedDshTemporaryNamesAfterEachRun": [],
+    "preexistingTemporaryCounts": {"dsh-check": 6, "dsh-spill": 1},
+    "preexistingUnknownDirectoriesInspectedOrDeleted": false,
+    "packageRootTarballsAfterTests": [],
+    "sourceCloneTemporaryRootCountAfterRecheck": 0,
+    "backgroundHostStarted": false,
+    "scope": "Before/after directory-name comparison, test teardown results and package-root tarball check; not a proof of absence of every detached process or all OS writes"
+  },
+  "acceptance": {
+    "status": "blocked-not-passed-not-release-ready",
+    "businessTestCases": 13,
+    "fullySignedOff": 0,
+    "partialOrPending": 6,
+    "blocked": 7,
+    "allAcSignedOff": false,
+    "stageExecutableRecheckCompleted": true,
+    "completionMeaning": "Current authorized executable checks and acceptance documentation completed; not all business acceptance criteria satisfied",
+    "remaining": ["TC-11 fixed Fork/source-to-running-artifact chain and delivery identity", "Real UI approval/rejection/cancellation/rendering", "Full provider and real npm argv/pre/main/post/descendant journeys", "Native macOS TC-13", "Changed-package installation/Loader revalidation under separate authorization"]
+  }
+}

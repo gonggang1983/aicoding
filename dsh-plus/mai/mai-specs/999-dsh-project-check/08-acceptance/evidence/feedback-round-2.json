@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "scope": "Second feedback-remediation round: package contract implementation, self-review, authorized source-only retrieval and acceptance recheck",
+  "date": "2026-11-25",
+  "workflow": {
+    "tool": "mai 0.0.14",
+    "skillsReadAndApplied": ["my-implement-code", "my-review-code", "my-ai-infra"],
+    "orchestration": "Same assistant sequentially implemented, reviewed and recorded acceptance; no independent subagent or third-party sign-off",
+    "profile": "standard",
+    "layout": "mai-specs/FEATURE_LAYOUT.json",
+    "doctorExitCode": 1,
+    "doctorHealthy": false,
+    "doctorIssues": ["Two Codex agent link targets differ from current CLI expectations", "AGENTS.md link differs from current CLI expectations", ".my-ai-infra/state.json needs update"],
+    "doctorImpact": "Local implementation/review skills are readable and discovered as ready; generated agent invocation is not verified. No sync/replace or asset-link repair was performed.",
+    "memoryRecallImplement": "exit 0, empty, unbound",
+    "memoryRecallCodeReview": "exit 0, empty, unbound"
+  },
+  "authorization": "Continue development/review/acceptance toward feedback goals; prior source-only acquisition permission retained. Dependency installation, lifecycle hooks, host startup and model connection are not silently inferred from this request.",
+  "identity": {
+    "repositoryHead": "a17f72372f9ccda1047b3b9ba21b942a0a56dc37",
+    "worktreeDirty": true,
+    "deliveryCommit": null,
+    "stagedChangesObserved": false,
+    "postTestInputCount": 45,
+    "postTestInputManifestSha256": "e0fa063b495a3c4546457ee5926df926b2b92eae60bae4d8ea0db36c53dd33f4",
+    "inputPathDefinition": "The 43 inputPaths recorded in remediation-recheck.json plus tests/package-manifest.test.mjs and tests/helpers/package-manifest.mjs; sort the complete union and hash current bytes using the previous algorithm. This digest was collected after the test run, not asserted to be a separately captured pre-test snapshot.",
+    "changedFileSha256": {
+      "tests/packaging/package.test.mjs": "19445e1748c173188f923b854de91df83b25d423ff5ce8d8f75be194033e04c3",
+      "tests/package-manifest.test.mjs": "47aa8952a9519018d8e366cbdd9e5342e397a02992d7253dade3e7bab229a0c0",
+      "tests/helpers/package-manifest.mjs": "7cab05e03a3d517000c66b47998cfda31d5f908365bb37940d787aef306c8880"
+    },
+    "productionSourcePackageAndLockChangedThisRound": false
+  },
+  "packageContract": {
+    "finding": "CR-PKG01",
+    "preFixReproduction": {"expectedEntryCount": 33, "actualEntryCount": 35, "exitCode": 1, "installationExecuted": false},
+    "fix": "Shared explicit sorted 35-file allowlist; missing, extra and substituted paths rejected. Both normal dry-run test and opt-in installation test use it. Installation test also checks exact engines and installed toolchain bytes.",
+    "packageDryRunExitCode": 0,
+    "packageDryRunEntryCount": 35,
+    "focusedTests": {"tests": 2, "passed": 2, "failed": 0, "skipped": 0, "exitCode": 0},
+    "optInPackagingTestSyntaxExitCode": 0,
+    "optInPackagingInstallationExecuted": false,
+    "loaderRevalidatedThisRound": false,
+    "historical33FilePackagingPassApplicableToNewPackage": false
+  },
+  "mainSuite": {
+    "command": "node <trusted canonical npm/bin/npm-cli.js> test",
+    "cwd": "dsh-plus/mai",
+    "startedAt": "2026-11-25T06:11:47.325Z",
+    "finishedAt": "2026-11-25T06:12:07.526Z",
+    "exitCode": 0,
+    "strictBuildPassed": true,
+    "tests": 170,
+    "passed": 167,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 3,
+    "durationMsExcludingBuild": 12997.8785,
+    "stdoutSha256": "53079f849f3119d2a72717a8b11cd9801c005424af6bc0861ae9fa23e4f7ad02",
+    "rawStdoutRetainedAsSeparateFile": false,
+    "stderr": "",
+    "skips": ["macOS discovery native alias unavailable", "Confined descendant creation EPERM; cancellation not verified", "macOS runtime native alias unavailable"],
+    "providerReportedEnforcement": "partial",
+    "newObservedDshTemporaryNames": [],
+    "packageRootTarballs": []
+  },
+  "sourceRetrieval": {
+    "url": "https://github.com/gonggang1983/deepseek-harness.git",
+    "selectedCommit": "39163dd30f703a79079e2d2446545cff3c453738",
+    "readOnlyRefs": {
+      "startedAt": "2026-11-25T06:14:06.583Z",
+      "finishedAt": "2026-11-25T06:14:08.485Z",
+      "exitCode": 0,
+      "observedMaster": "4b399c39a6d1479cd84ca591b4d7c88e24d38a96"
+    },
+    "fourthClone": {
+      "startedAt": "2026-11-25T07:30:38.102Z",
+      "finishedAt": "2026-11-25T07:31:38.116Z",
+      "command": "git clone --no-checkout --filter=blob:none --single-branch --branch master --no-tags --template= <Fork> <owned temporary host>",
+      "exitCode": null,
+      "error": "ETIMEDOUT after 60000 ms",
+      "initialCleanup": "EPERM; exact owned root later contained only empty-hooks",
+      "finalOwnedRootRemoved": true,
+      "matchingOwnedRootGitProcessObservedAtFollowUp": false
+    },
+    "exactCommitFetch": {
+      "startedAt": "2026-11-25T08:31:14.853Z",
+      "finishedAt": "2026-11-25T08:31:31.894Z",
+      "setup": "git init --template= in a fresh owned temporary root; add explicit Fork origin; hooks/credentials/global configuration disabled",
+      "command": "git fetch --depth=1 --filter=blob:none --no-tags origin 39163dd30f703a79079e2d2446545cff3c453738",
+      "exitCode": 128,
+      "error": "curl 28: less than 1 bytes/sec for 10 seconds; expected packfile",
+      "ownedTemporaryRootRemoved": true
+    },
+    "usableLocalRepositoryObtained": false,
+    "commitBlobLayoutChecksExecuted": false,
+    "dependenciesInstalled": false,
+    "hooksExecuted": false,
+    "hostStarted": false,
+    "remainingSourceTemporaryRootsAtFinalObservation": 0,
+    "interpretation": "Refs connectivity works, but pack transfer remains blocked. Neither failure changes the selected commit or proves fixed Git provenance."
+  },
+  "capabilityReview": {
+    "scope": "Installed @deepseek-ai/dsh-sandbox-local 0.2.2-rc.3 source and executed-package JS; not a claim of verified identity with selected Fork commit",
+    "sourceEvidence": "src/index.ts:184 win32 sole windows-acl; :206 windows-acl partial; :590 probe returns partial or unusable",
+    "compiledEvidence": "lib/index.js:190 win32 sole windows-acl; :205 windows-acl partial",
+    "pluginGate": "src/host-runtime.ts:86 rejects enforcement != full when requireFullEnforcement is true",
+    "conclusion": "Built-in Windows provider cannot satisfy this deployment's full gate by reinstalling or rerunning tests. This is a capability/design input conflict requiring a real compatible provider or an explicitly reviewed change of platform/scope; no automatic contract weakening.",
+    "customRunnerOverrideUsed": false,
+    "requireFullEnforcementLowered": false
+  },
+  "acceptance": {
+    "status": "blocked-not-passed",
+    "tcTotal": 13,
+    "fullySignedOff": 0,
+    "partialPending": 6,
+    "blocked": 7,
+    "crPkg01CodeDefectClosed": true,
+    "changedPackageInstallationStillPending": true,
+    "realUiApprovalNpmLifecycleDescendantsRendererStillPending": true,
+    "nativeMacosStillPending": true,
+    "phase": "draft"
+  }
+}
